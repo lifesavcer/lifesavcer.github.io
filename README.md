@@ -13,6 +13,7 @@ I'm Dr. Msallam Alhamada, a physician from Syria. I built these tools to study m
 | [CardioScope 3D](https://lifesavcer.github.io/cardioscope/) | Listen to 16 synthesized heart sounds and murmurs. Explore where to listen on a 3D model. | [Source](cardioscope/) |
 | [Gesture PDF Reader](https://lifesavcer.github.io/gesture-reader/) | Turn pages or scroll with a wave. Try the practice guide before you open your own PDF. | [Source](gesture-reader/) |
 | [PDF Batch Signer](https://lifesavcer.github.io/pdf-batch/) | Place a signature image on multiple PDFs and export copies in a ZIP. Your originals stay untouched. | [Source](pdf-batch/) |
+| [Local PDF Editor](https://lifesavcer.github.io/pdf-editor/) | Add text, drawings and signature images. Rotate, reorder, duplicate or delete pages and save a new PDF. Available in English and Arabic. | [Source](pdf-editor/) |
 | [Clinical Decision Tools](https://lifesavcer.github.io/health-calculators/) | Work through seven clinical calculators with fictional cases, scoring steps and references. | [Source](health-calculators/) |
 | [Ishara](https://lifesavcer.github.io/ishara/) | Review a child’s movements and sounds with caregiver prompts. Keep a seven-day journal on your device. | [Source](ishara/) |
 | [Anki Gesture Control](https://lifesavcer.github.io/anki-gesture/) | Review flashcards with gestures. Download the Anki add-on and follow the setup guide. | [Source](anki-gesture/) |
@@ -32,6 +33,7 @@ I'm Dr. Msallam Alhamada, a physician from Syria. I built these tools to study m
 ## Privacy and limitations
 
 - The web apps work in the browser. The hosting service receives ordinary web requests. The [PDF reader](gesture-reader/README.md) fetches optional tracking assets from jsDelivr and Google Storage when you start the camera. Neither the reader nor the signer uploads document content.
+- Local PDF Editor processes your document in your browser without uploading it. Covering text leaves the original content underneath. Use a dedicated redaction tool to remove sensitive information before sharing.
 - Ishara runs its models locally. Its example image is AI-generated. The speech and vision models download on demand and can take time over a slow connection. Journal entries you save use browser storage. Clear the journal on shared devices. Only use media you have permission to process.
 - CardioScope uses synthesized audio. Clinical Decision Tools is a study edition with fictional examples. Ishara helps caregivers record observations and cannot infer intent, diagnose illness or rule out an emergency. Keep identifying information and patient data out of these tools.
 - Calculator results are estimates. Check your actual tax rules, employment agreements and grant terms before relying on them.

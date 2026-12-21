@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Dr. Msallam Alhamada">
+  <meta name="description" content="Edit PDF pages in your browser. Add text, mark up a scan or place a signature image in English or Arabic, then save a new copy.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' blob: data:; img-src 'self' data: blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+  <meta property="og:image" content="https://lifesavcer.github.io/pdf-editor/preview.png">
+  <link rel="icon" href="mark.svg">
+  <title data-en="Local PDF Editor" data-ar="محرر PDF المحلي">Local PDF Editor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <a class="brand-mark" href="../" title="All tools" data-title-en="All tools" data-title-ar="كل الأدوات"><img src="mark.svg" width="38" height="38" alt="PDF"></a>
+      <div><h1 data-en="Local PDF Editor" data-ar="محرر PDF المحلي">Local PDF Editor</h1><small data-en="Files stay on your device" data-ar="التعديل يتم داخل جهازك">Files stay on your device</small></div>
+    </div>
+    <div class="top-actions">
+      <button class="btn primary" id="openBtn" disabled data-en="Open PDF" data-ar="📂 فتح PDF">Open PDF</button>
+      <button class="btn dark" id="saveBtn" disabled data-en="Save a copy" data-ar="💾 حفظ النسخة">Save a copy</button>
+      <button class="btn dark" id="undoBtn" disabled data-en="↶ Undo" data-ar="↶ تراجع">↶ Undo</button>
+      <button class="btn dark" id="redoBtn" disabled data-en="↷ Redo" data-ar="↷ إعادة">↷ Redo</button>
+      <span class="file-name" id="fileName" dir="auto" data-en="No file selected" data-ar="لم يتم اختيار ملف">No file selected</span>
+    </div>
+    <button class="btn dark" id="language" type="button" lang="ar">العربية</button>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <div class="panel-title"><span data-en="Pages" data-ar="الصفحات">Pages</span><span id="pageCount">0</span></div>
+      <div class="page-actions">
+        <button class="icon-btn" id="moveUpBtn" title="Move page up" data-title-en="Move page up" data-title-ar="تحريك الصفحة للأعلى" disabled>▲</button>
+        <button class="icon-btn" id="moveDownBtn" title="Move page down" data-title-en="Move page down" data-title-ar="تحريك الصفحة للأسفل" disabled>▼</button>
+        <button class="icon-btn" id="duplicateBtn" title="Duplicate page" data-title-en="Duplicate page" data-title-ar="نسخ الصفحة" disabled>⧉</button>
+        <button class="icon-btn" id="rotateLeftBtn" title="Rotate left" data-title-en="Rotate left" data-title-ar="تدوير لليسار" disabled>↶ 90°</button>
+        <button class="icon-btn" id="rotateRightBtn" title="Rotate right" data-title-en="Rotate right" data-title-ar="تدوير لليمين" disabled>↷ 90°</button>
+        <button class="icon-btn" id="deletePageBtn" title="Delete page" data-title-en="Delete page" data-title-ar="حذف الصفحة" disabled>🗑</button>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+    </aside>
+
+    <section class="viewer" id="viewer">
+      <div class="viewer-toolbar">
+        <button class="icon-btn" id="zoomOutBtn" title="Zoom out" data-title-en="Zoom out" data-title-ar="تصغير" disabled>−</button>
+        <span class="zoom-label" id="zoomLabel">100%</span>
+        <button class="icon-btn" id="zoomInBtn" title="Zoom in" data-title-en="Zoom in" data-title-ar="تكبير" disabled>+</button>
+        <button class="icon-btn" id="fitBtn" disabled data-en="Fit page" data-ar="ملاءمة">Fit page</button>
+      </div>
+      <div class="canvas-area" id="canvasArea">
+        <div class="empty-state" id="emptyState">
+          <h2 data-en="Open a PDF to get started" data-ar="افتح ملف PDF للبدء">Open a PDF to get started</h2>
+          <p data-en="Add text in English or Arabic, draw, cover existing text or place a signature image. Reorder, rotate or delete pages, then save an edited copy." data-ar="يمكنك إضافة نص عربي أو إنكليزي، تغطية نص قديم، الرسم، إضافة توقيع أو صورة، حذف الصفحات، ترتيبها وتدويرها، ثم تصدير نسخة PDF جديدة.">Add text in English or Arabic, draw, cover existing text or place a signature image. Reorder, rotate or delete pages, then save an edited copy.</p>
+          <button class="btn primary" id="chooseBtn" disabled data-en="Choose a PDF" data-ar="اختيار ملف">Choose a PDF</button>
+        </div>
+        <div class="canvas-wrap" id="canvasWrap" hidden>
+          <canvas id="pdfCanvas"></canvas>
+          <canvas id="overlayCanvas"></canvas>
+        </div>
+      </div>
+      <div class="loading" id="loading"><span class="spinner"></span><span id="loadingText" data-en="Processing…" data-ar="جارٍ المعالجة...">Processing…</span></div>
+    </section>
+
+    <aside class="properties">
+      <div class="panel-title" data-en="Editing tools" data-ar="أدوات التعديل">Editing tools</div>
+      <div class="tools-grid">
+        <button class="tool-btn active" data-tool="select" data-en="↖ Select" data-ar="↖ تحديد وتحريك">↖ Select</button>
+        <button class="tool-btn" data-tool="text" data-en="T Add text" data-ar="T إضافة نص">T Add text</button>
+        <button class="tool-btn" data-tool="whiteout" data-en="▭ Cover" data-ar="▭ تغطية">▭ Cover</button>
+        <button class="tool-btn" data-tool="draw" data-en="✎ Draw" data-ar="✎ رسم حر">✎ Draw</button>
+        <button class="tool-btn" data-tool="rect" data-en="□ Rectangle" data-ar="□ مستطيل">□ Rectangle</button>
+        <button class="tool-btn" id="imageBtn" data-en="Image or signature" data-ar="🖼 صورة/توقيع">Image or signature</button>
+      </div>
+
+      <div class="section">
+        <div class="field">
+          <label for="textInput" data-en="Text" data-ar="النص المراد إضافته">Text</label>
+          <textarea id="textInput" dir="auto" placeholder="Type here, choose Add text, then click the page." data-placeholder-en="Type here, choose Add text, then click the page." data-placeholder-ar="اكتب النص ثم اختر أداة إضافة نص واضغط مكانه على الصفحة"></textarea>
+        </div>
+        <div class="inline">
+          <div class="field"><label for="fontSizeInput" data-en="Text size" data-ar="حجم النص">Text size</label><input id="fontSizeInput" type="number" min="6" max="120" value="18"></div>
+          <div class="field"><label for="lineWidthInput" data-en="Line width" data-ar="سماكة الخط">Line width</label><input id="lineWidthInput" type="number" min="0.5" max="20" step="0.5" value="2"></div>
+        </div>
+        <div class="inline">
+          <div class="field"><label for="colorInput" data-en="Color" data-ar="لون العنصر">Color</label><input id="colorInput" type="color" value="#111827"></div>
+          <div class="field"><label for="opacityInput" data-en="Opacity (%)" data-ar="العتامة %">Opacity (%)</label><input id="opacityInput" type="number" min="10" max="100" value="100"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="panel-title" data-en="Selection" data-ar="العنصر المحدد">Selection</div>
+        <div class="selection-box" id="selectionInfo" data-en="No item selected." data-ar="لم يتم تحديد عنصر.">No item selected.</div>
+        <div class="inline" style="margin-top:8px">
+          <button class="btn" id="bringFrontBtn" disabled data-en="Bring to front" data-ar="للأمام">Bring to front</button>
+          <button class="btn" id="sendBackBtn" disabled data-en="Send to back" data-ar="للخلف">Send to back</button>
+        </div>
+        <button class="btn danger" id="deleteSelectionBtn" disabled style="width:100%; justify-content:center; margin-top:8px" data-en="Delete selected item" data-ar="حذف العنصر المحدد">Delete selected item</button>
+      </div>
+
+      <div class="section">
+        <div class="hint">
+          <span data-en="Cover only hides text visually. The original content can still be extracted. Never use it to redact sensitive information." data-ar="التغطية تخفي النص بصرياً فقط. يبقى النص قابلاً للاستخراج. لا تستخدمها لحجب معلومات سرّية.">Cover only hides text visually. The original content can still be extracted. Never use it to redact sensitive information.</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="statusbar">
+    <span class="status" id="status" role="status" aria-live="polite" data-en="Ready. Files are processed in this browser and stay on this device." data-ar="جاهز. كل المعالجة تتم داخل المتصفح ولا يُرفع الملف إلى خادم.">Ready. Files are processed in this browser and stay on this device.</span>
+    <a class="credit" dir="ltr" href="https://github.com/lifesavcer/lifesavcer.github.io/tree/main/pdf-editor" target="_blank" rel="noopener noreferrer">Dr. Msallam Alhamada</a>
+    <span id="pageIndicator">—</span>
+  </footer>
+</div>
+
+<input id="pdfInput" type="file" accept="application/pdf,.pdf" hidden />
+<input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+
+<script src="../pdf-batch/vendor/pdf-lib.min.js"></script>
+<script type="module" src="editor.js"></script>
+</body>
+</html>
