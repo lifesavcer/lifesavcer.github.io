@@ -1,0 +1,10 @@
+{
+  "name": "open-tools-checks",
+  "private": true,
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  },
+  "scripts": {
+    "test": "cd .. && node tests/gestures.mjs && node tests/touchpad.cjs && node tests/clinical.cjs && node tests/download.cjs"
+  }
+}

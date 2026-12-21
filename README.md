@@ -40,6 +40,18 @@ I'm Dr. Msallam Alhamada, a physician from Syria. I built these tools to study m
 
 Clone the repository and start a static server in the repository root. For example, with Python 3 installed, run `python -m http.server 8000 --bind 127.0.0.1` and visit [localhost](http://127.0.0.1:8000/). Use HTTPS or localhost for camera and microphone access. Serve `.mjs` as JavaScript and `.wasm` as WebAssembly. Opening the HTML files directly can block modules and model downloads.
 
+## Run the checks
+
+From the repository root, use a current Node.js LTS release and Python 3.12 or newer.
+
+```sh
+npm --prefix tests install --ignore-scripts
+npm --prefix tests test
+python -B tests/test_controller.py
+```
+
+These tests cover the reader's gesture timing, caregiver prompts, Anki controls, clinical calculator examples and download estimates. They use synthetic inputs and a mock Anki reviewer. Hardware compatibility and clinical accuracy need separate evaluation.
+
 ## Contribute
 
 Reproduce the issue with a made-up example first. Include the browser, operating system, tool name, steps and expected result in a [GitHub issue](https://github.com/lifesavcer/lifesavcer.github.io/issues). Please leave out private documents, signatures, recordings and personal data. For changes to clinical content, include the primary reference, units and a boundary test.

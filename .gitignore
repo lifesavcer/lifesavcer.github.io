@@ -1,0 +1,8 @@
+node_modules/
+__pycache__/
+*.pyc
+user_files/
+.env
+.env.*
+.DS_Store
+
