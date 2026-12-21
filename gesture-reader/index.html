@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304/; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data: https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304/ https://storage.googleapis.com/mediapipe-models/hand_landmarker/; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data: blob:; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Gesture PDF Reader</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<header>
+<div class="brand"><a href="../" aria-label="All tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>All tools</a><h1>Gesture PDF Reader</h1></div>
+<div class="actions">
+<button type="button" class="primary" id="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V5h7l2 3h9v3M3 19h16l3-8H6z"/></svg>Open PDF</button>
+<input id="file" type="file" accept=".pdf,application/pdf" hidden>
+<select id="mode" aria-label="Gesture mode"><option value="pages">Turn pages</option><option value="scroll">Smooth scroll</option></select>
+<button id="camera" aria-pressed="false" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 10 6-4v12l-6-4z"/></svg><span id="cameraText">Start camera</span></button>
+</div>
+</header>
+<section class="bar" aria-label="Reading controls">
+<span id="filename" title="Practice guide">Practice guide</span>
+<div class="controls">
+<button id="prev" title="Previous page" aria-label="Previous page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+<input id="page" type="number" aria-label="Page number" min="1" max="3" value="1">
+<span>/ <span id="total">3</span></span>
+<button id="next" title="Next page" aria-label="Next page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+<span class="divider"></span>
+<button id="out" title="Zoom out" aria-label="Zoom out">−</button>
+<button id="fit" title="Reset zoom">100%</button>
+<button id="in" title="Zoom in" aria-label="Zoom in">+</button>
+</div>
+<div class="end"><button id="native" hidden title="Open a local copy in a new tab">Open original</button><button id="close" hidden>Close PDF</button><button id="help">Help</button></div>
+</section>
+<div class="feedback" aria-live="polite"><span id="status">Open a PDF or try the three practice pages.</span><video hidden autoplay muted playsinline aria-label="Mirrored camera preview"></video></div>
+<div id="error" role="alert" hidden></div>
+<main id="viewer" tabindex="0" aria-label="Document pages">
+<div id="pages"></div>
+<noscript>Enable JavaScript to read a local PDF in your browser.</noscript>
+</main>
+<footer><span>Developed by Dr. Msallam Alhamada</span><a href="README.md" target="_blank" rel="noopener">Guide &amp; credits</a></footer>
+<dialog id="guide" aria-labelledby="guideTitle">
+<h2 id="guideTitle">Reading with gestures</h2>
+<p>Select <b>Open PDF</b> or drop a PDF into the reader. Use the arrow buttons or the left and right keys without camera access.</p>
+<p><b>Turn pages</b> — Show one hand on the right side of the mirrored preview for the next page, or on the left to go back. Move your hand out of view for half a second before repeating.</p>
+<p><b>Smooth scroll</b> — Move your palm above the middle to scroll up, or below it to scroll down. Return to the middle or lower your hand out of view to stop.</p>
+<p>Choose <b>Start camera</b> to allow video only. The reader downloads the hand tracker from jsDelivr and Google Storage. The app processes the PDF and video in your browser and does not upload them. Hiding this tab or closing the PDF stops the camera.</p>
+<p>For search, printing, form fields or screen reader support, choose <b>Open original</b> to use your browser’s PDF viewer.</p>
+<button id="dismiss" class="primary">Back to reader</button>
+</dialog>
+<script type="module" src="reader.js"></script>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Dr. Msallam Alhamada">
+<meta name="description" content="Estimate download time and local finish time from a file size and connection speed. Compare decimal and binary units and allow for network overhead.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Download Time Calculator · Dr. Msallam Alhamada</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#152743;--blue:#184dcc;--line:#d3ddeb;--muted:#51647b;--mint:#9ef5dc}
+body{margin:0;background:#f4f7fb;color:var(--ink);font:16px/1.53 "Segoe UI",system-ui,sans-serif}
+main,header,footer{max-width:1080px;padding-inline:clamp(16px,5vw,46px);margin:auto}
+header{margin-bottom:26px}
+.top,footer,.row,.pair,.examples,.tools,.setting,dl>div{display:flex;align-items:center;gap:12px}
+.top,footer,.row,.tools,.setting,dl>div{justify-content:space-between}
+.top{border-bottom:1px solid var(--line);padding-block:19px;color:var(--muted);font-size:.92rem}
+a{color:var(--blue);text-decoration:none;font-weight:650}a:hover{text-decoration:underline}
+.top a{display:flex;align-items:center;gap:9px}
+.grid{display:grid;grid-template-columns:repeat(2,7px);grid-template-rows:repeat(2,7px);gap:3px}
+.grid i{background:currentColor;border-radius:2px}.grid i:last-child{opacity:.52}
+h1,h2,p,dl,dd{margin:0}
+h1,h2{line-height:1.13;letter-spacing:-.034em}
+h1{margin-top:30px;font-size:clamp(2rem,4.2vw,3.2rem)}
+.sub{color:var(--muted);margin:10px 0 0;font-size:1.05rem}
+.workspace{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:stretch}
+form,.result{border-radius:20px;padding:clamp(21px,3vw,34px)}
+form{background:white;border:1px solid var(--line);box-shadow:0 3px 8px #1c376810}
+.tools{margin-bottom:20px}
+.tools h2{font-size:1.35rem}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+:focus-visible{outline:3px solid #3376f1;outline-offset:3px}
+button{background:white;border:1px solid var(--line);border-radius:8px;padding:9px 13px;font-size:.94rem;font-weight:650;color:var(--blue);min-height:42px}
+button:hover{background:#edf4ff;border-color:#94b1e6}
+label,.lead{display:block;font-size:.97rem;font-weight:650}
+.pair{margin-top:7px;gap:10px}
+.field+.field,.setting{margin-top:21px}
+input[type=number],select{border:1px solid #aebdd1;border-radius:9px;background:#fff;min-width:0;padding:11px 13px;line-height:1.1;height:52px;font-weight:560}
+input[type=number]{font-size:1.18rem;flex:1;width:100%;font-variant-numeric:tabular-nums}
+input[aria-invalid="true"]{border:2px solid #b43e23}
+select{font-size:1.04rem;min-width:116px;background:#f7f9fd}
+input::placeholder{font-size:1rem;font-weight:400;color:#64738a}
+.desc{color:var(--muted);font-size:.92rem;line-height:1.52;margin-top:8px}
+.setting{gap:14px}
+.setting span{font-size:.87rem;font-weight:450;color:var(--muted)}
+.percent{display:flex;align-items:center;gap:8px}
+.percent input[type=number]{width:89px;flex:none;height:44px;font-size:1rem;padding:8px 10px}
+input[type=range]{display:block;width:100%;margin:7px 0 0;accent-color:var(--blue);cursor:pointer;height:23px}
+#err{font-size:.94rem;color:#a52c18;margin-top:13px;font-weight:550}
+#err:empty{display:none}
+.result{display:flex;flex-direction:column;justify-content:space-between;background:#102954;color:#fff;min-width:0;gap:20px}
+.eyebrow{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;font-weight:730;color:var(--mint)}
+.symbol{height:39px;width:39px;display:grid;place-items:center;border:1px solid #50709a;border-radius:12px;color:var(--mint)}
+output{display:block;letter-spacing:-.035em;font-weight:710;font-size:clamp(2.15rem,4vw,3.2rem);line-height:1.15;font-variant-numeric:tabular-nums;margin:17px 0 12px;overflow-wrap:anywhere}
+#finish{color:#d8e6ff;font-size:1rem;line-height:1.5}
+dl>div{padding-block:12px;border-top:1px solid #33507a;flex-wrap:wrap;gap:6px}
+dl>div:last-child{padding-bottom:0}
+dt{color:#c6d9f3;font-size:.94rem}
+dd{font-weight:620;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.track{height:8px;background:#4b658d;display:flex;border-radius:10px;overflow:hidden;margin:13px 0 9px}
+#usable{height:100%;background:var(--mint)}
+#share{color:#d9e7fc;font-size:.91rem}
+.examples{margin:20px 0 26px;flex-wrap:wrap;gap:10px}
+.examples .lead{margin-right:5px}
+.examples button{flex-wrap:wrap;font-size:.9rem}
+details{border-block:1px solid var(--line);padding:16px 0}
+summary{font-size:1rem;font-weight:650;cursor:pointer}
+details p{max-width:84ch;color:var(--muted);margin-top:10px}
+footer{padding-block:22px 34px;font-size:.91rem;color:var(--muted);flex-wrap:wrap}
+footer strong{color:var(--ink);font-weight:630}
+@media(max-width:760px){.workspace{grid-template-columns:1fr;gap:16px}main,header,footer{max-width:590px}.top{font-size:.84rem;padding-block:16px}h1{margin-top:22px}.sub{font-size:1rem}header{margin-bottom:18px}.examples{gap:8px}.examples .lead{width:100%}.result{gap:15px}.field+.field,.setting{margin-top:14px}.tools{margin-bottom:13px}#finish{font-size:.98rem}.symbol{width:32px;height:32px}.examples button{font-size:.87rem;padding:8px 10px}}
+@media(max-width:390px){select{min-width:100px;padding:10px 8px}.setting{gap:9px}.setting span{display:block}.percent input[type=number]{width:76px}.top{font-size:.8rem}.top a{gap:6px}}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><a href="../"><span class="grid" aria-hidden="true"><i></i><i></i><i></i><i></i></span>All tools</a><span>Network calculator</span></div>
+<h1>Download time</h1>
+<p class="sub">Estimate how long a file will take and when it will finish in your local time.</p>
+</header>
+<main>
+<noscript>Enable JavaScript to calculate the transfer time on your device.</noscript>
+<div class="workspace">
+<form id="calc" novalidate autocomplete="off">
+<div class="tools"><h2>Transfer details</h2><button type="reset">Clear</button></div>
+<div class="field"><label for="size">File size</label>
+<div class="pair"><input id="size" type="number" step="any" min="0" placeholder="Size" inputmode="decimal" value="5" required aria-describedby="err">
+<select id="unit" aria-label="File size unit">
+<optgroup label="Decimal"><option>KB</option><option>MB</option><option selected>GB</option><option>TB</option></optgroup>
+<optgroup label="Binary"><option>KiB</option><option>MiB</option><option>GiB</option><option>TiB</option></optgroup>
+</select></div></div>
+<div class="field"><label for="speed">Download speed</label>
+<div class="pair"><input id="speed" type="number" step="any" min="0" placeholder="Speed" inputmode="decimal" value="50" required aria-describedby="speedHelp err">
+<select id="rate" aria-label="Download speed unit">
+<optgroup label="Bits per second"><option>Kbps</option><option selected>Mbps</option><option>Gbps</option></optgroup>
+<optgroup label="Bytes per second"><option>KB/s</option><option>MB/s</option><option>GB/s</option></optgroup>
+<optgroup label="Binary bytes"><option>KiB/s</option><option>MiB/s</option><option>GiB/s</option></optgroup>
+</select></div><p class="desc" id="speedHelp">8 Mbps equals 1 MB/s. Choose the unit shown by your provider or download app.</p></div>
+<div class="setting"><label for="overhead">Network overhead <span>(optional)</span></label>
+<div class="percent"><input type="number" id="overhead" value="0" min="0" max="99" step="1" inputmode="numeric" aria-describedby="overheadHelp err"><span>%</span></div></div>
+<input type="range" id="slider" value="0" min="0" max="99" step="1" aria-label="Network overhead percentage" aria-describedby="overheadHelp">
+<p id="overheadHelp" class="desc">Allow for bandwidth lost to other traffic or network protocols. Use 0% for an observed file transfer rate.</p>
+<p id="err" role="alert"></p>
+</form>
+<section class="result" aria-label="Transfer estimate">
+<div>
+<div class="row"><span class="eyebrow">Estimated time</span><span class="symbol" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></span></div>
+<output for="size unit speed rate overhead slider" id="result" aria-live="polite">—</output>
+<p id="finish"></p>
+</div>
+<div>
+<div class="track" aria-hidden="true"><div id="usable"></div></div>
+<p id="share"></p></div>
+<dl>
+<div><dt>Effective speed</dt><dd id="speedOut">—</dd></div>
+<div><dt>Time at full speed</dt><dd id="ideal">—</dd></div>
+<div><dt>Extra time</dt><dd id="extra">—</dd></div>
+</dl>
+</section>
+</div>
+<div class="examples" aria-label="Examples"><span class="lead">Try an example</span><button type="button" data-preset="small">250 MB · 10 Mbps</button><button type="button" data-preset="video">5 GB · 50 Mbps</button><button type="button" data-preset="large">80 GiB · 8 MiB/s</button></div>
+<details><summary>How the estimate works</summary>
+<p>Divide the file size in bytes by the usable speed in bytes per second. A 10% overhead leaves 90% of the entered speed. Results assume a steady rate and round up to whole seconds. The estimated finish time assumes you start now.</p>
+<p>Decimal units use powers of 1,000. For example, 1 GB equals 1,000 MB. Binary units use powers of 1,024, so 1 GiB equals 1,024 MiB. A byte is eight bits.</p>
+<p>If a transfer is already in progress, enter the remaining file size. This calculator does not measure your internet speed.</p>
+</details>
+</main>
+<footer><span>Runs locally without uploading files or saving inputs.</span><strong>Developed by Dr. Msallam Alhamada</strong></footer>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const form = byId('calc'), size = byId('size'), speed = byId('speed');
+const unit = byId('unit'), rate = byId('rate');
+const overhead = byId('overhead'), slider = byId('slider');
+const bytes = { KB:1e3, MB:1e6, GB:1e9, TB:1e12, KiB:1024, MiB:1024**2, GiB:1024**3, TiB:1024**4 };
+const bytesPerSecond = {
+  Kbps:1e3/8, Mbps:1e6/8, Gbps:1e9/8,
+  'KB/s':bytes.KB, 'MB/s':bytes.MB, 'GB/s':bytes.GB,
+  'KiB/s':bytes.KiB, 'MiB/s':bytes.MiB, 'GiB/s':bytes.GiB
+};
+const presets = {
+  small:[250,'MB',10,'Mbps'],
+  video:[5,'GB',50,'Mbps'],
+  large:[80,'GiB',8,'MiB/s']
+};
+
+function secondsUp(value) {
+  // Avoid an extra second when a unit conversion introduces float noise.
+  return Math.max(1, Math.ceil(value - Number.EPSILON * value * 2));
+}
+function duration(seconds) {
+  if (!seconds) return '0 s';
+  const parts = [];
+  for (const [divisor,label] of [[86400,'d'],[3600,'h'],[60,'min'],[1,'s']]) {
+    const n = Math.floor(seconds / divisor);
+    if (n) parts.push(n.toLocaleString('en-US') + ' ' + label);
+    seconds %= divisor;
+  }
+  return parts.join(' ');
+}
+function speedLabel(value) {
+  const scale = value >= 1e9 ? 'GB' : value >= 1e6 ? 'MB' : value >= 1e3 ? 'KB' : 'B';
+  const n = value / (bytes[scale] || 1);
+  const label = n >= 1e10 || n < .001 ? n.toExponential(3) : n.toLocaleString('en-US',{maximumSignificantDigits:5});
+  return label + ' ' + scale + '/s';
+}
+let currentSeconds = null;
+const clock = new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'});
+const calendar = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric'});
+function updateClock() {
+  if (currentSeconds === null) return;
+  const now = new Date();
+  const end = new Date(now.getTime() + currentSeconds*1000);
+  const tomorrow = new Date(now);
+  tomorrow.setDate(now.getDate()+1);
+  const date = end.toDateString() === now.toDateString() ? 'today'
+    : end.toDateString() === tomorrow.toDateString() ? 'tomorrow' : calendar.format(end);
+  byId('finish').textContent = 'Start now and finish ' + date + ' at ' + clock.format(end) + ' local time.';
+}
+function clearResult(message = '', field = null) {
+  currentSeconds = null;
+  if (field) field.setAttribute('aria-invalid','true');
+  byId('err').textContent = message;
+  for (const key of ['result','speedOut','ideal','extra']) byId(key).textContent = '—';
+  byId('finish').textContent = message ? 'Check the transfer details.' : 'Enter a file size and speed to estimate the finish time.';
+  byId('share').textContent = '';
+  byId('usable').style.width = '0%';
+}
+function calculate(event) {
+  if (event?.target === slider) overhead.value = slider.value;
+  for (const input of [size,speed,overhead]) input.removeAttribute('aria-invalid');
+  const loss = Number(overhead.value);
+  if (overhead.validity.badInput || !Number.isInteger(loss) || loss<0 || loss>99)
+    return clearResult('Use a whole percentage from 0 to 99.', overhead);
+  slider.value = String(loss);
+  for (const [input,label] of [[size,'file size'],[speed,'download speed']]) {
+    if (input.validity.badInput || (input.value !== '' && !(input.valueAsNumber > 0)))
+      return clearResult('Enter a ' + label + ' greater than zero.', input);
+  }
+  if (!size.value || !speed.value) return clearResult();
+  const file = size.valueAsNumber * bytes[unit.value];
+  const full = speed.valueAsNumber * bytesPerSecond[rate.value];
+  const usable = full * ((100-loss)/100);
+  if (!Number.isFinite(file) || !Number.isFinite(full) || !(usable > 0))
+    return clearResult('Use a smaller number or change units.');
+  const rawTime = file / usable;
+  if (!Number.isFinite(rawTime) || rawTime > 3.15e11)
+    return clearResult('This duration exceeds the calendar range of this tool. Check your units.');
+  currentSeconds = secondsUp(rawTime);
+  const ideal = secondsUp(file/full);
+  byId('err').textContent = '';
+  byId('result').textContent = duration(currentSeconds);
+  byId('ideal').textContent = duration(ideal);
+  byId('extra').textContent = duration(currentSeconds - ideal);
+  byId('speedOut').textContent = speedLabel(usable);
+  byId('usable').style.width = (100-loss) + '%';
+  byId('share').textContent = (100-loss) + '% usable bandwidth · ' + loss + '% overhead';
+  updateClock();
+}
+function loadValues(values) {
+  [size.value,unit.value,speed.value,rate.value] = values;
+  overhead.value = slider.value = '0';
+  calculate();
+}
+form.addEventListener('input',calculate);
+form.addEventListener('change',calculate);
+form.addEventListener('submit',event => {event.preventDefault();calculate()});
+form.addEventListener('reset',event => {
+  event.preventDefault();
+  loadValues(['','GB','','Mbps']);
+  size.focus();
+});
+document.querySelectorAll('[data-preset]').forEach(button => {
+  button.addEventListener('click',() => loadValues(presets[button.dataset.preset]));
+});
+calculate();
+setInterval(updateClock,1000);
+</script>
+</body>
+</html>
+

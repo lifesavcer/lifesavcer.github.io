@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>PDF Batch Signer · Local document tools</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/pdf-lib.min.js"></script>
+<script defer src="vendor/jszip.min.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><a href="../">← All tools</a><span class="privacy"><i></i> Files stay on this device</span></header>
+<main>
+<h1>PDF Batch Signer</h1>
+<p class="intro">Place your signature image on one PDF or a whole folder. Download new copies and keep the originals.</p>
+<noscript>Enable JavaScript to process documents in your browser.</noscript>
+<div class="layout">
+<fieldset id="editor">
+<section>
+<h2><b>1</b> Choose documents</h2>
+<div class="row"><button id="pick" class="dark" type="button">Select PDFs</button><button type="button" id="pickFolder">Select a folder</button></div>
+<input type="file" id="pdfInput" accept="application/pdf,.pdf" multiple hidden>
+<input type="file" id="folderInput" webkitdirectory directory multiple hidden>
+<details id="selection" hidden><summary id="summary"></summary><ul id="fileList"></ul></details>
+</section>
+<section>
+<h2><b>2</b> Add your mark</h2>
+<label id="imageDrop"><input type="file" id="signatureInput" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"><strong id="imageName">Choose a signature image or drop it here</strong><small>PNG, JPG or WebP · 10 MB maximum</small></label>
+<div class="row"><label>Mark style<select id="signatureStyle"><option value="image">Image only</option><option value="card">Image with details</option></select></label><label class="check"><input type="checkbox" id="removeWhite" checked> Remove white background</label></div>
+<div class="grid" id="details" hidden>
+<label>Signer name<input id="signerName" type="text" maxlength="70" autocomplete="off"></label>
+<label>Date<input id="date" type="date"></label>
+<label>Role (optional)<input id="role" maxlength="55" autocomplete="off"></label>
+<label>Organization (optional)<input id="organization" maxlength="65" autocomplete="off"></label>
+<label>Reference (optional)<input id="reference" maxlength="55" autocomplete="off"></label>
+</div>
+</section>
+<section>
+<h2><b>3</b> Position and pages</h2>
+<div id="presets">
+<button data-x="8" data-y="8">Top left</button><button data-x="50" data-y="8">Top center</button><button data-x="92" data-y="8">Top right</button>
+<button data-x="8" data-y="92">Bottom left</button><button data-x="50" data-y="92">Bottom center</button><button data-x="92" data-y="92">Bottom right</button>
+</div>
+<div class="grid">
+<label>Horizontal <output for="xPosition"></output><input type="range" id="xPosition" min="0" max="100" value="92"></label>
+<label>Vertical <output for="yPosition"></output><input type="range" id="yPosition" min="0" max="100" value="92"></label>
+<label>Width <output for="signatureWidth"></output><input type="range" id="signatureWidth" min="5" max="55" value="22"></label>
+<label>Opacity <output for="opacity"></output><input type="range" id="opacity" min="20" max="100" value="100"></label>
+<label>Pages in each PDF<select id="pageMode"><option value="all">All pages</option><option value="first">First page</option><option value="last">Last page</option><option value="custom">Custom range</option></select></label>
+<label id="rangeField" hidden>Page numbers<input type="text" id="pageRange" placeholder="1, 3-6, 10" maxlength="300" autocomplete="off"></label>
+<label id="outputField" hidden>Save copies to<select id="outputMode"><option value="zip">ZIP download</option><option value="folder">New folder</option></select></label>
+</div>
+<small id="rangeNote" hidden>A PDF is skipped if any requested page is missing.</small>
+</section>
+</fieldset>
+<aside>
+<section class="preview">
+<div class="caption"><h2>Placement preview</h2><button class="link" id="reset">Clear all</button></div>
+<div class="board"><div id="paper"><div class="lines"></div><div id="mark"><span>Sign</span><canvas id="previewCanvas" hidden></canvas></div></div></div>
+<small id="previewNote">Sample page. Drag the mark to position it.</small>
+<p class="notice">This adds a visible mark only. It does not verify identity. Editing a PDF may invalidate existing digital signatures. Use documents you are authorized to sign.</p>
+<button type="button" id="processBtn" disabled>Download PDF</button>
+<p role="status" id="status">Select documents and a signature image.</p>
+<progress id="progress" hidden></progress>
+<div id="result" hidden><a id="download" href="#" download>Download again</a><ul id="report"></ul></div>
+</section>
+</aside>
+</div>
+</main>
+<footer><span>Developed by Dr. Msallam Alhamada</span><a href="licenses.txt">Open-source licenses</a></footer>
+</body></html>

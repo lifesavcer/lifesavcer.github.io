@@ -1,0 +1,7 @@
+# Windows x64, CPython 3.12. Install this set into a dedicated environment.
+mediapipe==0.10.21
+opencv-contrib-python==4.11.0.86
+numpy==1.26.4
+protobuf==4.25.9
+jax==0.7.1
+jaxlib==0.7.1

@@ -1,0 +1,8 @@
+{
+  "config_schema_version": 5,
+  "camera_index": 0,
+  "sensitivity_mode": "balanced",
+  "hold_seconds": 0.24,
+  "reset_seconds": 0.23,
+  "cooldown_seconds": 0.43
+}

@@ -1,0 +1,9 @@
+MediaPipe Tasks Vision 0.10.22-rc.20250304 and MediaPipe Pose Landmarker lite, EfficientDet Lite0 int8
+Copyright Google LLC. Apache License 2.0. See LICENSE.txt.
+https://www.npmjs.com/package/@mediapipe/tasks-vision
+https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task
+https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite
+LiteRT.js core & wasm-utils v2.6.0 (local import path substituted), and MoveNet SinglePose Lightning float16 4
+Copyright Google LLC, Apache 2.0. See LICENSE.txt.
+https://github.com/google-ai-edge/LiteRT
+https://www.kaggle.com/models/google/movenet

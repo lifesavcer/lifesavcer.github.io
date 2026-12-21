@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grant Hours Allocator</title>
+<meta name="description" content="Plan a month of whole working hours across grants. Choose your workweek, exclude dates and export daily, weekly and monthly totals.">
+<style>
+:root{--ink:#172e37;--muted:#526974;--paper:#f5f6f2;--line:#d8e0de;--teal:#08675f;--soft:#e2f2eb;--red:#a12b1b;--stroke:#afbfbe;--sky:#ebf0f8}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button,a,input,select{touch-action:manipulation}
+button,a,select,input[type=month]{cursor:pointer}
+a{color:var(--teal);text-decoration:none;font-weight:650}
+a:hover{text-decoration:underline}
+button{border:1px solid var(--line);background:#fff;font-size:.925rem;font-weight:650;line-height:1.25;min-height:44px;padding:10px 15px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover:not(:disabled){background:var(--soft);border-color:#6b9992}
+button:disabled{opacity:.55;cursor:default}
+button.primary{color:#fff;background:var(--teal);border-color:var(--teal)}
+button.primary:hover:not(:disabled){background:#054c47}
+:focus-visible,input[type=checkbox]:focus-visible+span{outline:3px solid #3379cf;outline-offset:3px}
+svg{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+main,nav,footer{width:min(1216px,93%);margin:auto}
+nav,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+nav,footer{padding:21px 0;color:var(--muted);font-size:.9rem;flex-wrap:wrap}
+nav{border-bottom:1px solid var(--line)}
+nav a,nav span{display:inline-flex;align-items:center;gap:8px}
+nav span svg{color:var(--teal)}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin:32px 0 26px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(2rem,4vw,3rem);line-height:1.08;letter-spacing:-.05em;font-weight:680}
+header p{margin-top:10px;color:var(--muted)}
+h2{font-size:1.23rem;letter-spacing:-.03em;line-height:1.25}
+h3{font-size:1rem}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:minmax(335px,.85fr) minmax(0,1.3fr);gap:18px}
+.panel{min-width:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(17px,2.1vw,28px);box-shadow:0 2px 3px #142b3504}
+.fields{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;margin:20px 0 17px}
+input:not([type=checkbox]),select{width:100%;height:44px;border:1px solid var(--stroke);border-radius:8px;background:#fff;padding:6px 10px;font-size:1rem;line-height:1.25;font-weight:450}
+input[aria-invalid=true]{border:1px solid var(--red);background:#fff8f5}
+label,legend,.small{font-size:.89rem;font-weight:620;line-height:1.4}
+label{display:block}
+label input:not([type=checkbox]),label select{margin-top:7px}
+label em{font-weight:400;font-style:normal;color:var(--muted)}
+fieldset{padding:0;border:0;margin:0 0 17px;min-width:0}
+legend{padding:0}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px}
+.days label{position:relative;text-align:center;cursor:pointer}
+.days input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.days span{border:1px solid var(--line);display:block;line-height:42px;border-radius:7px;font-size:.875rem;user-select:none;color:var(--muted)}
+.days input:checked+span{background:var(--teal);color:white;border-color:var(--teal)}
+.days label:hover span{border-color:var(--teal)}
+.hint,.running,summary,.method p{font-size:.895rem;color:var(--muted)}
+.hint{margin-top:6px}
+.grant{display:grid;grid-template-columns:12px minmax(0,1fr) minmax(86px,23%) 44px;gap:10px;align-items:center;margin-top:9px}
+.grant.head{margin-top:18px;color:var(--muted)}
+.dot{width:11px;height:11px;display:inline-block;background:var(--c);border-radius:50%;flex:none}
+.rate{position:relative}
+.rate span{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.rate input[type=text]{text-align:right;padding-right:28px}
+.remove{color:var(--muted);padding:0}
+.remove:hover:not(:disabled){background:#fff3ef;color:var(--red);border-color:#e4b7aa}
+.total{padding-top:16px;margin-top:17px;border-top:1px solid var(--line);flex-wrap:wrap}
+#sum{font-size:1.15rem;font-weight:700;color:var(--teal)}
+#sum.bad{color:var(--red)}
+#add{background:transparent;border:0;color:var(--teal);padding:5px 0;min-height:36px}
+#add:hover{text-decoration:underline}
+#message{font-size:.95rem;background:#fff0ed;border:1px solid #e8bcb4;margin-top:18px;padding:12px 16px;border-radius:10px;color:var(--red)}
+#results{margin-top:18px}
+.summary{display:grid;grid-template-columns:minmax(210px,.75fr) minmax(0,1.4fr);gap:28px;align-items:center}
+.monthly{background:#153a3c;color:white;border-radius:13px;padding:24px;min-height:190px;display:flex;flex-direction:column;justify-content:center}
+.monthly h2{color:#c6eee2;font-size:1.08rem;letter-spacing:-.01em}
+.big{font-size:clamp(2.5rem,5vw,3.8rem);font-weight:640;line-height:1.25;letter-spacing:-.04em;margin:8px 0}
+.big small{font-size:1.2rem;font-weight:500;letter-spacing:0}
+#stat{color:#e0efed;font-size:.94rem}
+#bar{display:flex;height:17px;border-radius:5px;overflow:hidden;margin:13px 0 8px;background:var(--paper)}
+#bar div{background:var(--c);width:var(--w);box-shadow:inset -1px 0 white}
+table{width:100%;border-spacing:0;font-size:.925rem}
+td,th{padding:9px 10px;text-align:right;border-bottom:1px solid #e5e9e9}
+th{font-weight:650}
+th:first-child,td:first-child{text-align:left;padding-left:0;overflow-wrap:anywhere}
+th:last-child,td:last-child{padding-right:0}
+thead th{font-size:.875rem;color:var(--muted)}
+tfoot th,tfoot td{font-weight:700;border-bottom:none}
+#overview .dot{margin-right:8px}
+#overview td:last-child{font-weight:650}
+.schedule{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.schedule .row{flex-wrap:wrap;margin-bottom:12px}
+.scroll{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:11px}
+.matrix{min-width:100%;width:max-content;text-align:center}
+.matrix th,.matrix td{text-align:center;padding:11px 9px;min-width:46px;background:#fff}
+.matrix thead th{position:sticky;top:0;z-index:2;background:#f3f6f6;font-weight:500;font-size:.875rem}
+.matrix thead strong{display:block;color:var(--ink);font-size:.96rem}
+.matrix th:first-child{position:sticky;left:0;z-index:1;min-width:140px;width:152px;text-align:left;padding-left:12px;box-shadow:1px 0 var(--line);font-size:.9rem}
+.matrix thead th:first-child{z-index:3}
+.matrix .week{background:var(--sky);font-weight:650;color:#304e76;min-width:60px}
+.matrix .month{background:var(--soft);font-weight:700;color:var(--teal);min-width:66px}
+.matrix tfoot :is(th,td){background:#f2f6f5}
+.matrix tbody tr:hover :is(td,th){background:#fff8e4}
+.method{margin:18px 0 0}
+summary{font-weight:620;cursor:pointer;color:var(--teal)}
+.method p{max-width:85ch;margin-top:8px}
+footer{padding:22px 0 32px}
+.printOnly,[hidden]{display:none!important}
+@media(max-width:850px){
+.grid{grid-template-columns:1fr}
+.summary{grid-template-columns:1fr;gap:20px}
+.monthly{min-height:unset;padding:18px}
+.big{font-size:2.5rem;margin:3px 0}
+.panel{padding:19px}
+}
+@media(max-width:540px){
+main,nav,footer{width:94%}
+header{margin:24px 0 19px;gap:15px}
+nav{padding:16px 0;gap:5px}
+nav span,nav a{font-size:.86rem}
+.actions{width:100%}
+.actions button{flex:1;padding:10px 7px;white-space:nowrap;gap:5px;font-size:.875rem}
+.panel{padding:15px}
+.fields{gap:9px;grid-template-columns:minmax(0,1fr) 100px}
+.days{gap:3px}
+.days span{font-size:.8rem}
+.grant{gap:6px;grid-template-columns:10px minmax(0,1fr) 82px 40px}
+.grant .dot{width:9px;height:9px}
+.grant input[type=text]{padding-left:7px}
+#overview td,#overview th{padding:8px 3px;font-size:.859rem}
+#overview .dot{display:none}
+.matrix th:first-child{min-width:104px;width:104px}
+footer{gap:4px}
+}
+@media(max-width:365px){.fields{grid-template-columns:1fr}.actions svg{display:none}nav span svg{display:none}.grant.head,.small{font-size:.835rem}.days span{font-size:.75rem}}
+@page{size:landscape;margin:11mm}
+@media print{
+body{background:white;color:black}
+body,table,footer{font-size:10pt}
+main,footer{width:100%;margin:0}
+nav,.grid,.actions,header p,.method,.scroll,.schedule .hint,#bar{display:none!important}
+h1{font-size:20pt}
+header{margin:0 0 4mm}
+.panel{padding:0;border:0;box-shadow:none}
+.summary{display:block}
+.monthly{background:none;color:black;flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;padding:0 0 6px;min-height:0}
+.monthly h2,.big,.big small,#stat{color:black;font-size:12pt}
+.summary h2,.schedule h2{font-size:11pt}
+.schedule{padding-top:10px;margin-top:12px}
+.schedule .row{margin-bottom:0}
+.printOnly{display:block!important}
+.weekBlock{break-inside:avoid;margin:3mm 0}
+.weekBlock h3{margin:0;font-size:10pt}
+td,th,thead th{font-size:9pt;padding:3px 5px}
+tr{break-inside:avoid}
+.weekBlock td,.weekBlock th{width:8%}
+.weekBlock th:first-child{width:28%}
+footer{padding:4mm 0 0}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Tool directory">
+<a href="../"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>All tools</a>
+<span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Runs in your browser</span>
+</nav>
+<main>
+<header>
+<div><h1>Grant Hours Allocator</h1><p>Split a month of working hours across grants, one hour at a time.</p></div>
+<div class="actions">
+<button type="button" id="print" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>Print / PDF</button>
+<button type="button" class="primary" id="download" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Export CSV</button>
+</div>
+</header>
+<form id="settings" autocomplete="off" class="grid" novalidate>
+<section class="panel">
+<h2>Working calendar</h2>
+<div class="fields">
+<label>Month<input type="month" id="month" required min="1900-01" max="9999-12" placeholder="YYYY-MM"></label>
+<label>Hours / day<input type="number" id="hours" min="1" max="24" step="1" required value="8"></label>
+</div>
+<fieldset>
+<legend>Working days</legend>
+<div class="days" id="days"></div>
+</fieldset>
+<label>Days off <em>· optional</em><input type="text" id="excluded" placeholder="4, 12, 21" aria-describedby="hint" maxlength="400"></label>
+<p class="hint" id="hint">Enter day numbers or dates in YYYY-MM-DD format, separated by commas.</p>
+</section>
+<section class="panel">
+<div class="row"><h2>Grant shares</h2><button id="add" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add grant</button></div>
+<p class="hint">Replace the sample names and percentages. The plan updates as you type.</p>
+<div aria-hidden="true" class="grant head small"><span></span><span>Grant or project</span><span>Share (%)</span></div>
+<div id="grants"></div>
+<div class="row total"><label for="start">Week starts</label><select id="start" style="width:auto;height:40px"><option value="0">Sunday</option><option value="1">Monday</option><option value="6">Saturday</option></select><output id="sum" aria-live="polite"></output></div>
+</section>
+</form>
+<p id="message" role="alert" hidden></p>
+<section class="panel" id="results" hidden>
+<div class="summary">
+<div class="monthly"><h2 id="period"></h2><div class="big"><span id="hoursOut"></span> <small>hours</small></div><p id="stat"></p></div>
+<div>
+<h2>Monthly split</h2>
+<div id="bar" aria-hidden="true"></div>
+<table aria-label="Monthly hours per grant" id="overview"></table>
+</div>
+</div>
+<div class="schedule">
+<div class="row"><h2>Daily schedule</h2><p class="hint">Scroll across for weekly subtotals and the month total.</p></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Daily schedule. Scroll horizontally to see later dates."><table id="schedule" class="matrix" aria-label="Hours by day and grant"></table></div>
+<div class="printOnly" id="blocks"></div>
+</div>
+<details class="method"><summary>How are whole hours assigned?</summary>
+<p>Each grant first gets its monthly target rounded down to whole hours. The largest fractional remainders receive the leftover hours, one each. Ties go to the larger share, then the earlier row. Each hour goes to the grant furthest behind its share of the rounded plan so far.</p>
+<p>The assigned percentages reflect whole hours and are displayed to two decimal places. Small shares can receive zero hours in a short month. A partial week includes only the working dates in the selected month.</p>
+</details>
+</section>
+<noscript>Enable JavaScript to calculate a schedule in this browser.</noscript>
+</main>
+<footer><span>Developed by Dr. Msallam Alhamada</span><span>Planning estimate. Verify against actual work records.</span></footer>
+<script id="core">
+'use strict';
+const names=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const short=names.map(n=>n.slice(0,3));
+const pad=n=>String(n).padStart(2,'0');
+const sum=a=>a.reduce((s,n)=>s+n,0);
+const formatShare=n=>(n/100).toFixed(2).replace(/\.?0+$/,'')+'%';
+function parseShare(raw){
+  const v=String(raw).trim();
+  if (!/^(?:\d{1,3}(?:\.\d{1,2})?|\.\d{1,2})$/.test(v))return null;
+  const [whole,frac='']=v.split('.');
+  const bp=Number(whole)*100+Number(frac.padEnd(2,'0'));
+  return bp>0&&bp<=10000?bp:null;
+}
+function requireValue(ok,msg,field){
+  if(!ok){const error=new Error(msg);error.field=field;throw error;}
+}
+function compute({month,hours,working,off,grants,start}){
+  requireValue(/^(19\d\d|[2-9]\d{3})-(0[1-9]|1[0-2])$/.test(month),'Choose a valid month from 1900 to 9999.','month');
+  requireValue(Number.isInteger(hours)&&hours>0&&hours<=24,'Enter 1 to 24 whole hours per day.','hours');
+  requireValue(working.length,'Select at least one working day.','days');
+  requireValue(grants.length>0,'Add at least one grant.','grants');
+  const seen=new Set();
+  grants.forEach((g,i)=>{
+    const key=g.name.trim().toLowerCase();
+    requireValue(key,'Enter a name for grant '+(i+1)+'.','name'+i);
+    requireValue(!seen.has(key),'Give each grant a different name.','name'+i);
+    seen.add(key);
+    requireValue(Number.isInteger(g.bp)&&g.bp>0&&g.bp<=10000,'Enter a share from 0.01% to 100% for grant '+(i+1)+'. Use up to two decimal places.','share'+i);
+  });
+  const shares=sum(grants.map(g=>g.bp));
+  requireValue(shares===10000,(shares<10000?'Add ':'Remove ')+formatShare(Math.abs(10000-shares))+' to bring the shares to 100%.','grants');
+  const [year,m]=month.split('-').map(Number);
+  const days=new Date(Date.UTC(year,m,0)).getUTCDate();
+  const skip=new Set();
+  if(off.trim())for(const part of off.split(/[,،;]/)){
+    const value=part.trim();
+    const isDate=/^\d{4}-\d{2}-\d{2}$/.test(value);
+    const day=isDate?Number(value.slice(-2)):Number(value);
+    requireValue((isDate?value.startsWith(month+'-'):/^\d{1,2}$/.test(value))&&day>=1&&day<=days,'Use days 1 to '+days+' or complete dates within '+month+'. Separate entries with commas.','excluded');
+    skip.add(day);
+  }
+  const dates=[],weeks=[];
+  for(let day=1;day<=days;day++){
+    const wd=new Date(Date.UTC(year,m-1,day)).getUTCDay();
+    if(skip.has(day)||!working.includes(wd))continue;
+    const weekKey=day-((wd-start+7)%7);
+    if(!weeks.length||weeks[weeks.length-1].key!==weekKey)weeks.push({key:weekKey,indices:[]});
+    weeks[weeks.length-1].indices.push(dates.length);
+    dates.push({day,wd,iso:month+'-'+pad(day)});
+  }
+  requireValue(dates.length,'No working days remain. Check your days off and working days.','excluded');
+  const total=hours*dates.length;
+  // Integer basis points keep even fractional targets and tied remainders deterministic.
+  const weighted=grants.map(g=>g.bp*total);
+  const quota=weighted.map(n=>Math.floor(n/10000));
+  const order=grants.map((_,i)=>i).sort((a,b)=>weighted[b]%10000-weighted[a]%10000||weighted[b]-weighted[a]||a-b);
+  const extra=total-sum(quota);
+  for(let i=0;i<extra;i++)quota[order[i]]++;
+  const used=quota.map(()=>0),matrix=dates.map(()=>quota.map(()=>0));
+  for(let slot=1;slot<=total;slot++){
+    let best=-1,lag=-Infinity;
+    for(let i=0;i<quota.length;i++){
+      if(used[i]===quota[i])continue;
+      const deficit=quota[i]*slot-used[i]*total;
+      if(deficit>lag){best=i;lag=deficit;}
+    }
+    used[best]++;
+    matrix[Math.floor((slot-1)/hours)][best]++;
+  }
+  weeks.forEach(week=>{week.sum=grants.map((_,i)=>sum(week.indices.map(k=>matrix[k][i])))});
+  return {month,hours,grants,total,dates,weeks,quota,matrix,start,period:new Date(Date.UTC(year,m-1,1)).toLocaleDateString('en-US',{timeZone:'UTC',month:'long',year:'numeric'})};
+}
+function csvCell(value){
+  let s=String(value);
+  if(/^[\s\u0000-\u001f]*[=+@\-＝＋＠－]/u.test(s))s="'"+s;
+  return '"'+s.replaceAll('"','""')+'"';
+}
+function csv(data){
+  const {hours,grants,total,dates,weeks,quota,matrix}=data;
+  const header=['Grant','Target share','Assigned share'];
+  weeks.forEach((w,i)=>{for(const k of w.indices)header.push(dates[k].iso+' '+short[dates[k].wd]);header.push('Week '+(i+1)+' hours')});
+  header.push('Month hours');
+  const rows=[header];
+  for(let i=0;i<=grants.length;i++){
+    const all=i===grants.length;
+    const row=all?['Total hours','100%','100%']:[grants[i].name,formatShare(grants[i].bp),(quota[i]*100/total).toFixed(2)+'%'];
+    weeks.forEach(w=>{for(const k of w.indices)row.push(all?hours:matrix[k][i]);row.push(all?w.indices.length*hours:w.sum[i])});
+    row.push(all?total:quota[i]);rows.push(row);
+  }
+  return '\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n';
+}
+</script>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const colors=['#06766d','#cf822f','#4762a8','#a4496c','#5e783d','#82508b','#2d7891','#934f36'];
+const color=i=>colors[i%colors.length];
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+const dot=i=>'<span class="dot" style="--c:'+color(i)+'" aria-hidden="true"></span>';
+const now=new Date();
+byId('month').value=now.getFullYear()+'-'+pad(now.getMonth()+1);
+byId('days').innerHTML=names.map((n,i)=>'<label><input aria-label="'+n+'" type="checkbox" value="'+i+'" '+(i<5?'checked':'')+'><span>'+short[i]+'</span></label>').join('');
+const rows=()=>Array.from(byId('grants').children);
+function addGrant(name='',share=''){
+  const row=document.createElement('div');
+  row.className='grant';
+  row.innerHTML='<span class="dot" aria-hidden="true"></span><input type="text" class="name" maxlength="60" required placeholder="Grant name"><div class="rate"><input class="share" type="text" inputmode="decimal" maxlength="6" placeholder="0" required><span aria-hidden="true">%</span></div><button class="remove" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3m3 1-1 14H7L6 7m4 3v7m4-7v7"/></svg></button>';
+  row.querySelector('.name').value=name;
+  row.querySelector('.share').value=share;
+  row.querySelector('.remove').onclick=()=>{
+    if(rows().length<2)return;
+    const next=row.nextElementSibling||row.previousElementSibling;
+    row.remove();refresh();next.querySelector('.name').focus();
+  };
+  byId('grants').append(row);
+  return row;
+}
+function renderMatrix(p,groups,print=false){
+  const {grants,dates,hours,total,matrix,quota,weeks}=p;
+  let head='<thead><tr><th scope="col">Grant</th>';
+  for(const w of groups){
+    for(const k of w.indices){
+      const d=dates[k];
+      head+='<th scope="col" title="'+d.iso+'">'+short[d.wd]+(print?' ':'')+'<strong>'+pad(d.day)+'</strong></th>';
+    }
+    head+='<th scope="col" class="week">Week '+(weeks.indexOf(w)+1)+'</th>';
+  }
+  if(!print)head+='<th scope="col" class="month">Month</th>';
+  let html=head+'</tr></thead><tbody>';
+  for(let i=0;i<=grants.length;i++){
+    const all=i===grants.length;
+    if(all)html+='</tbody><tfoot>';
+    html+='<tr><th scope="row">'+(all?'Total hours':esc(grants[i].name))+'</th>';
+    for(const w of groups){
+      for(const k of w.indices)html+='<td>'+(all?hours:matrix[k][i])+'</td>';
+      html+='<td class="week">'+(all?w.indices.length*hours:w.sum[i])+'</td>';
+    }
+    if(!print)html+='<td class="month">'+(all?total:quota[i])+'</td>';
+    html+='</tr>';
+  }
+  return html+'</tfoot>';
+}
+function render(p){
+  const {grants,quota,hours,total,dates,weeks,period,start}=p;
+  byId('period').textContent=period;
+  byId('hoursOut').textContent=total;
+  byId('stat').textContent=dates.length+' working day'+(dates.length===1?'':'s')+' × '+hours+' h · '+weeks.length+' week'+(weeks.length===1?'':'s');
+  byId('bar').innerHTML=quota.map((q,i)=>'<div style="--c:'+color(i)+';--w:'+(100*q/total)+'%"></div>').join('');
+  byId('overview').innerHTML='<thead><tr><th>Grant</th><th>Target</th><th>Assigned</th><th>Hours</th></tr></thead><tbody>'+grants.map((g,i)=>'<tr><th scope="row">'+dot(i)+esc(g.name)+'</th><td>'+formatShare(g.bp)+'</td><td>'+(100*quota[i]/total).toFixed(2)+'%</td><td>'+quota[i]+'</td></tr>').join('')+'</tbody><tfoot><tr><th scope="row">Total</th><td>100%</td><td>100%</td><td>'+total+'</td></tr></tfoot>';
+  byId('schedule').innerHTML=renderMatrix(p,weeks);
+  byId('blocks').innerHTML='<p>Weeks start on '+names[start]+'. All hours are estimates for '+period+'.</p>'+weeks.map((w,i)=>'<section class="weekBlock"><h3>'+period+' · Week '+(i+1)+'</h3><table>'+renderMatrix(p,[w],true)+'</table></section>').join('');
+}
+let plan=null;
+function refresh(){
+  plan=null;
+  document.querySelectorAll('[aria-invalid]').forEach(n=>n.removeAttribute('aria-invalid'));
+  const list=rows();
+  const grants=list.map((row,i)=>{
+    const name=row.querySelector('.name'),share=row.querySelector('.share'),del=row.querySelector('.remove');
+    name.id='name'+i;share.id='share'+i;
+    name.setAttribute('aria-label','Grant '+(i+1)+' name');
+    share.setAttribute('aria-label','Grant '+(i+1)+' percentage');
+    del.setAttribute('aria-label','Remove grant '+(i+1));del.disabled=list.length===1;
+    row.querySelector('.dot').style.setProperty('--c',color(i));
+    return {name:name.value.trim(),bp:parseShare(share.value)};
+  });
+  const amount=sum(grants.map(g=>g.bp||0));
+  byId('sum').textContent=(grants.some(g=>g.bp===null)?'—':formatShare(amount))+' / 100%';
+  byId('sum').classList.toggle('bad',amount!==10000||grants.some(g=>g.bp===null));
+  try{
+    const p=compute({month:byId('month').value,hours:Number(byId('hours').value),working:Array.from(document.querySelectorAll('#days input:checked'),x=>Number(x.value)),off:byId('excluded').value,grants,start:Number(byId('start').value)});
+    render(p);plan=p;
+    byId('message').textContent='';
+  } catch(e){
+    if(e.field&&byId(e.field))byId(e.field).setAttribute('aria-invalid','true');
+    byId('message').textContent=e.field?e.message:'Could not create the plan. Check your entries.';
+  }
+  byId('message').hidden=!!plan;
+  byId('results').hidden=!plan;
+  byId('print').disabled=byId('download').disabled=!plan;
+}
+byId('settings').oninput=refresh;
+byId('settings').onsubmit=e=>{e.preventDefault();refresh()};
+byId('add').onclick=()=>{const row=addGrant();refresh();row.querySelector('.name').focus()};
+byId('print').onclick=()=>{refresh();if(plan)window.print()};
+byId('download').onclick=()=>{
+  refresh();if(!plan)return;
+  const a=document.createElement('a');
+  const url=URL.createObjectURL(new Blob([csv(plan)],{type:'text/csv;charset=utf-8'}));
+  a.href=url;a.download='grant-hours-'+plan.month+'.csv';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+addGrant('Grant A',50);addGrant('Grant B',30);addGrant('Grant C',20);refresh();
+</script>
+</body>
+</html>

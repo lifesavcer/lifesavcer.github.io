@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="author" content="Dr. Msallam Alhamada">
+<meta name="description" content="Study seven adult clinical scores and calculations with worked cases, transparent arithmetic and links to the evidence.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Clinical Decision Tools · Dr. Msallam Alhamada</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e3b;--muted:#516772;--line:#d5e0e1;--teal:#08685f;--wash:#e1f3eb;--navy:#10323e;--paper:#f5f8f7}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.53 "Segoe UI",system-ui,sans-serif}
+main,header,footer{max-width:1220px;margin:auto;padding-inline:clamp(16px,4vw,48px)}
+a{color:inherit;text-underline-offset:.2em}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+:focus-visible{outline:3px solid #3784cd;outline-offset:3px}
+.top,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.top{border-bottom:1px solid var(--line);padding:19px 0;font-size:.92rem;color:var(--muted)}
+.back{font-weight:650;display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--teal)}
+.back:hover,a:hover{text-decoration:underline}
+.mark{display:grid;grid-template-columns:repeat(2,7px);grid-template-rows:repeat(2,7px);gap:3px}
+.mark i{background:currentColor;border-radius:2px}.mark i:last-child{opacity:.55}
+h1,h2,h3,p{margin:0}
+h1,h2{line-height:1.13;letter-spacing:-.036em}
+h1{font-size:clamp(2rem,4vw,3rem);margin:28px 0 11px}
+h2{font-size:clamp(1.44rem,3vw,2rem);margin-bottom:8px}
+.intro{font-size:1.01rem;color:var(--muted);max-width:78ch;margin-bottom:27px}
+.layout{display:grid;grid-template-columns:200px minmax(0,1.43fr) minmax(275px,1fr);gap:20px;align-items:start}
+.eyebrow{font-size:.77rem;line-height:1.5;text-transform:uppercase;letter-spacing:.11em;font-weight:750;color:var(--teal)}
+nav .eyebrow{margin:13px 10px 8px}nav .eyebrow:not(:first-child){margin-top:24px}
+nav button{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;margin-bottom:4px;padding:12px 10px;border:0;border-radius:8px;background:transparent;font-weight:600;line-height:1.3}
+nav button:hover{background:#e8efee}nav button[aria-current="page"]{color:var(--teal);background:var(--wash);font-weight:700}
+nav button[aria-current="page"]:after{content:"";width:8px;height:8px;border-radius:10px;background:currentColor}
+.mobile{display:none}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 6px #143d4910}
+#worksheet,.result,.review{padding:clamp(18px,2.1vw,28px)}
+#worksheet>.eyebrow{margin-bottom:10px}
+#about,#limit,.hint,#question,.intro,footer{color:var(--muted)}
+#about{font-size:.98rem}
+.row{margin:20px 0 14px;gap:8px}
+.action{font-size:.93rem;font-weight:650;padding:10px 16px;min-height:44px;border:1px solid var(--teal);background:var(--teal);color:white;border-radius:8px}
+.action:hover{background:#0b504a}
+.clear{background:white;color:var(--ink);border-color:#c3d3d4}.clear:hover{background:#f2f7f6}
+#fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;margin-top:18px}
+.full{grid-column:1/-1}
+label{display:block;font-weight:640;font-size:.95rem;line-height:1.4}
+input,select{display:block;border-radius:8px;width:100%;min-width:0;padding:10px 11px;background:white;border:1px solid #acbfc2;height:46px;font-size:1rem;margin-top:6px;color:var(--ink);font-weight:500;line-height:1.1}
+input[aria-invalid=true]{border-color:#be4b39}
+input::placeholder{color:#71838b}
+.unit{display:inline-block;font-size:.86rem;color:var(--muted);font-weight:450}
+.hint{font-weight:400;font-size:.86rem;display:block;margin:4px 0}
+#example{color:var(--teal);background:var(--wash);border-radius:8px;padding:12px 14px;font-size:.92rem;margin:10px 0}
+#example[hidden]{display:none}
+#tip{font-size:.88rem;color:#793c1b;margin-top:12px}
+#tip:empty{margin:0}
+aside{display:grid;gap:18px;min-width:0}
+.result{color:#f9ffff;background:var(--navy);border-radius:16px;overflow-wrap:anywhere}
+.result .eyebrow{color:#a1e7cd}
+#number{font-size:clamp(2.1rem,3.8vw,3.1rem);letter-spacing:-.036em;line-height:1.12;font-weight:750;margin:12px 0 4px;font-variant-numeric:tabular-nums}
+#units{color:#c3e3df;line-height:1.35}
+#working{font-variant-numeric:tabular-nums;white-space:pre-line;font-size:.95rem;border-top:1px solid #3c6068;margin-top:19px;padding-top:16px;line-height:1.65}
+#working:empty{display:none}
+#limit{font-size:.92rem;margin-top:17px}
+#question{font-size:.98rem;margin:9px 0 13px;color:var(--ink)}
+summary{cursor:pointer;color:var(--teal);font-weight:650;font-size:.94rem;padding:6px 0}
+details p{font-size:.93rem;color:var(--muted);margin:6px 0 10px}
+.refs{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-top:17px;margin-top:15px;border-top:1px solid var(--line);font-size:.9rem}
+.refs a{color:var(--teal);font-weight:600}
+footer{padding-block:26px 32px;font-size:.89rem}
+footer span{max-width:66ch}
+@media(max-width:980px){.layout{grid-template-columns:minmax(0,1.4fr) minmax(265px,1fr)}nav{display:none}.mobile{display:block;margin-bottom:18px;max-width:500px}}
+@media(max-width:700px){.layout{display:flex;flex-direction:column;gap:14px}.layout>*{width:100%}.top{font-size:.85rem;padding:15px 0;gap:8px}h1{margin-top:20px}.intro{margin-bottom:16px;font-size:.95rem}.action{font-size:.91rem;padding:10px 13px}#fields{gap:13px 10px}#worksheet,.result,.review{padding:18px}.row{margin:15px 0 12px}.result{border-radius:13px}footer{padding-top:18px}}
+@media(max-width:410px){#fields{grid-template-columns:1fr}.full{grid-column:auto}.mobile select{font-size:.95rem}.top{font-size:.82rem}}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><a class="back" href="../"><span aria-hidden="true" class="mark"><i></i><i></i><i></i><i></i></span>All tools</a><span>Adult medicine · Study edition</span></div>
+<h1>Clinical Decision Tools</h1>
+<p class="intro">Explore seven calculations with fictional cases. Check the arithmetic, then consider what the result leaves out. For education only. Do not use for diagnosis, triage or treatment.</p>
+</header>
+<main>
+<noscript>Enable JavaScript to run the calculators in this browser.</noscript>
+<label class="mobile">Choose a tool<select id="choose"></select></label>
+<div class="layout">
+<nav id="menu" aria-label="Clinical tools"></nav>
+<section id="worksheet" class="card" aria-labelledby="heading">
+<p class="eyebrow" id="area"></p><h2 id="heading"></h2><p id="about"></p>
+<div class="row"><button id="sample" class="action" type="button">Load example</button><button id="reset" class="action clear" type="button">Clear</button></div>
+<p id="example" hidden></p>
+<div id="fields"></div><p id="tip" role="alert"></p>
+</section>
+<aside aria-label="Result and interpretation">
+<div class="result" aria-live="polite" aria-atomic="true">
+<p class="eyebrow" id="metric"></p>
+<p id="number"></p><p id="units"></p><p id="working"></p>
+</div>
+<section class="review card"><h3 class="eyebrow">Case review</h3><p id="question"></p>
+<details id="reveal"><summary>Show explanation</summary><p id="answer"></p></details>
+<p id="limit"></p><div class="refs" id="refs"></div>
+</section>
+</aside>
+</div>
+</main>
+<footer><span>Use fictional values only. Calculations run locally. This page does not save or transmit your inputs.</span><strong>Developed by Dr. Msallam Alhamada</strong></footer>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const number=(label,unit,min,max,integer=false)=>({label,unit,min,max,integer});
+const options=(label,choices,hint='')=>({label,choices,hint});
+const yn=(label,hint='')=>options(label,[['0','No'],['1','Yes']],hint);
+const scoreField=(label,values)=>options(label,[...values.map((name,i)=>[String(values.length-i),(values.length-i)+' · '+name]),['NT','NT · Cannot assess']]);
+const places=(n,d=1)=>Number(n.toFixed(d)).toString();
+const defs=[
+{
+id:'curb65',name:'CURB-65',area:'Clinical scores',title:'Pneumonia severity',metric:'CURB-65 score',
+about:'For an adult with community-acquired pneumonia already diagnosed in hospital. Complete all six fields. Either low blood pressure value earns the same single point.',
+fields:[
+number('Age','years',18,120,true),number('Blood urea','mmol/L',0.1,150),
+number('Breathing rate','/min',1,100,true),yn('Confusion','New disorientation or abbreviated mental test score ≤8.'),
+number('Systolic BP','mmHg',1,350),number('Diastolic BP','mmHg',1,250)
+],
+example:[68,8.2,24,0,118,68],story:'A 68-year-old with pneumonia is alert and breathing 24 times a minute. Which two findings add points?',
+calc([age,u,r,c,s,d]){
+ if(d>=s)return {error:'Diastolic pressure must be lower than systolic pressure.'};
+ const v=[c,+(u>7),+(r>=30),+(s<90||d<=60),+(age>=65)],t=v.reduce((x,y)=>x+y,0);
+ return [t,'out of 5 · '+(t<2?'Low':t===2?'Intermediate':'High')+' mortality risk group',v.map((a,i)=>['Confusion','Urea > 7','Breaths ≥ 30/min','BP < 90 systolic or ≤ 60 diastolic','Age ≥ 65'][i]+'   +'+a).join('\n')];
+},
+question:'If a young adult has severe hypoxaemia, could the score still be zero?',
+answer:'Yes. Oxygen saturation is absent from the five criteria. A low total can coexist with serious respiratory compromise. Age, comorbidity and clinical findings still matter.',
+limit:'This hospital score uses urea in mmol/L. Do not enter BUN in mg/dL. It cannot determine where someone should receive care.',
+refs:[['NICE NG250 · Box 2','https://www.nice.org.uk/guidance/ng250/resources/pneumonia-diagnosis-and-management-pdf-66144010347205#page=12']]
+},
+{
+id:'wells',name:'Wells for PE',area:'Clinical scores',title:'Pulmonary embolism',metric:'Two-level Wells score',
+about:'An exercise in pretest probability for suspected pulmonary embolism (PE) in nonpregnant adults. Assess each item explicitly. A low score cannot exclude PE.',
+fields:[
+yn('Findings suggest deep vein thrombosis (DVT)','Both a swollen leg and tenderness along the deep veins.'),
+yn('PE is the leading diagnosis','After clinical assessment, alternatives appear less likely.'),
+number('Heart rate','beats/min',1,350,true),
+yn('Recent immobility or surgery','Immobile for over three days or surgery within the last four weeks.'),
+yn('Previous DVT or PE'),yn('Coughing up blood'),
+yn('Relevant cancer history','Current cancer therapy, treatment within six months or palliative cancer care.')
+],
+example:[0,0,112,1,1,0,0],story:'An adult with breathlessness had surgery two weeks ago and a previous DVT. The heart rate is 112. Compare the total after changing the pulse to 100.',
+calc([d,p,h,m,v,b,c]){
+ const items=[3*d,3*p,h>100?1.5:0,1.5*m,1.5*v,b,c],t=items.reduce((x,y)=>x+y,0);
+ return [t,'points · '+(t>4?'PE likely':'PE unlikely')+' by this rule',items.map((s,i)=>['DVT findings','Leading diagnosis','Pulse > 100','Immobility or surgery','Prior thromboembolism','Haemoptysis','Cancer'][i]+'   +'+s).join('\n')+'\nThe higher group begins above 4.'];
+},
+question:'Why does the leading-diagnosis item matter so much?',
+answer:'It adds three points and requires clinical judgement. Consider whether another condition explains the findings better before assigning it. The score cannot establish or rule out a clot.',
+limit:'Use only for simulated cases. The two-level category is a probability estimate, never a diagnosis.',
+refs:[['NICE NG158 · Table 2','https://www.nice.org.uk/guidance/ng158/resources/venous-thromboembolic-diseases-diagnosis-management-and-thrombophilia-testing-pdf-66141847001797#page=12']]
+},
+{
+id:'gcs',name:'Glasgow Coma Scale',area:'Clinical scores',title:'Level of consciousness',metric:'Glasgow Coma Scale',
+about:'Select the best observed response in each domain. Use NT when an interfering factor prevents assessment.',
+fields:[
+scoreField('Eye opening',['Spontaneous','After sound','After pressure','No response']),
+scoreField('Verbal response',['Oriented conversation','Confused conversation','Single words','Sounds only','No response']),
+scoreField('Motor response',['Follows commands','Localises stimulus','Normal flexion','Abnormal flexion','Extension','No response'])
+],
+example:[3,'NT',6],story:'An intubated adult opens their eyes to sound and follows commands. What information can you report without a verbal score?',
+calc([e,v,m]){
+ const seq='E'+e+'   V'+v+'   M'+m;
+ if([e,v,m].includes('NT'))return ['NT','No valid total',seq+'\nRecord the components separately. NT means a response could not be tested.'];
+ return [e+v+m,'out of 15',seq+'\n'+e+' + '+v+' + '+m+' = '+(e+v+m)];
+},
+question:'Can an intubated person be assigned a verbal score of 1 just because they cannot speak?',
+answer:'No. An airway device may prevent speech. Indicate an untestable verbal component instead of assuming no response. A numerical total then loses meaning.',
+limit:'Sedation, language barriers, injuries and baseline impairments may affect the observed responses. Equivalent totals can conceal different patterns.',
+refs:[['Glasgow Coma Scale · Assessment guide','https://www.glasgowcomascale.org/downloads/GCS-Assessment-Aid-English.pdf']]
+},
+{
+id:'qtc',name:'Corrected QT',area:'ECG & laboratory',title:'QT interval correction',metric:'Fridericia QTc',
+about:'Compare two ways to adjust a measured QT interval for heart rate. Use a regular rhythm and enter both intervals in milliseconds.',
+fields:[number('Measured QT','ms',100,1000),number('RR interval','ms',200,3000)],
+example:[380,640],story:'The QT interval is 380 ms and the RR interval is 640 ms. Compare the formulas, then change RR to 1,000 ms.',
+calc([qt,ms]){
+ if(qt>=ms)return {error:'Check the measurements. This exercise assumes QT is shorter than RR.'};
+ const rr=ms/1000,b=qt/Math.sqrt(rr),f=qt/Math.cbrt(rr);
+ return [Math.round(f),'ms · Bazett QTc '+Math.round(b)+' ms','RR = '+places(rr,5)+' seconds\nRate ≈ '+places(60/rr)+' beats/min\nFridericia = QT ÷ ∛RR\nBazett = QT ÷ √RR'];
+},
+question:'At what heart rate do these two values equal the measured QT?',
+answer:'At 60 beats/min the RR interval is one second. Its square and cube roots both equal one. At faster rates, Bazett gives a higher value than Fridericia.',
+limit:'Single-beat correction can mislead when the rhythm or heart rate varies. Clinical ECG interpretation also depends on QRS width and how the end of the T wave is measured.',
+refs:[['Andršová et al. · Heart rate correction','https://pmc.ncbi.nlm.nih.gov/articles/PMC8275798/']]
+},
+{
+id:'egfr',name:'Estimated GFR',area:'ECG & laboratory',title:'Kidney filtration estimate',metric:'2021 CKD-EPI eGFR',
+about:'Use the adult creatinine-only equation with stable, standardised serum creatinine. Choose the units printed with the example lab value.',
+fields:[number('Age','years',18,120,true),options('Equation coefficient',[['F','Female'],['M','Male']]),number('Serum creatinine','',0.01,5000),options('Creatinine unit',[['mg','mg/dL'],['si','µmol/L']])],
+example:[58,'F',88.4,'si'],story:'An adult aged 58 has stable creatinine of 88.4 µmol/L. Try 1 mg/dL and compare the estimates.',
+calc([age,sex,n,unit]){
+ const scr=unit==='si'?n/88.4:n;
+ if(scr<0.1||scr>40)return {error:'Check creatinine units. This exercise supports 0.1 to 40 mg/dL or the equivalent in µmol/L.'};
+ const female=sex==='F',k=female?.7:.9,a=female?-.241:-.302,ratio=scr/k,coeff=female?1.012:1;
+ const gfr=142*Math.min(ratio,1)**a*Math.max(ratio,1)**(-1.2)*.9938**age*coeff;
+ return [Math.round(gfr),'mL/min/1.73 m²','Creatinine = '+places(scr,4)+' mg/dL\nr = creatinine ÷ '+k+'\n142 × min(r,1)^('+a+') × max(r,1)^(−1.2) × 0.9938^'+age+(female?' × 1.012':'')];
+},
+question:'Does one reduced estimate establish chronic kidney disease?',
+answer:'No. A single value cannot establish chronicity. Trends and urine albumin provide additional information. Acute changes in creatinine can make this estimate misleading.',
+limit:'For adults aged 18 and up. Unusual muscle mass can affect estimates. This result is indexed to body surface area and is unsuitable for independent medication decisions.',
+refs:[['NIDDK · Adult eGFR equations','https://www.niddk.nih.gov/research-funding/research-programs/kidney-clinical-research-epidemiology/laboratory/glomerular-filtration-rate-equations/adults'],['NKF · Units and limitations','https://www.kidney.org/recommendations-implementing-ckd-epi-2021-race-free-egfr-calculation-guidelines-clinical']]
+},
+{
+id:'anion',name:'Anion gap',area:'ECG & laboratory',title:'Serum anion gap',metric:'Anion gap',
+about:'Estimate the difference between measured cations and anions. This convention excludes potassium. Enter values from the same blood sample.',
+fields:[number('Sodium','mmol/L',50,220),number('Chloride','mmol/L',20,200),number('Bicarbonate','mmol/L',0.1,80)],
+example:[140,104,16],story:'A fictional lab panel shows bicarbonate of 16 mmol/L. Increase chloride from 104 to 112 and watch what happens to the gap.',
+calc([na,cl,hco]){
+ const ag=na-cl-hco;
+ return [places(ag,2),'mmol/L','Na⁺ − (Cl⁻ + HCO₃⁻)\n'+na+' − ('+cl+' + '+hco+') = '+places(ag,2)];
+},
+question:'Why can two people with the same bicarbonate have different anion gaps?',
+answer:'If chloride rises as bicarbonate falls, the gap can stay near its baseline. If unmeasured anions such as lactate accumulate instead, the gap can rise.',
+limit:'This is the unadjusted gap. Low albumin can mask an increase. Reference intervals vary across laboratories.',
+refs:[['Merck Manual · Calculating the gap','https://www.merckmanuals.com/en-ca/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders']]
+},
+{
+id:'osmolal',name:'Osmolal gap',area:'ECG & laboratory',title:'Serum osmolal gap',metric:'Osmolal gap',
+about:'Subtract calculated osmolality from a measured value. Use simultaneous blood measurements. Enter zero for ethanol only if the exercise assumes none.',
+fields:[number('Measured osmolality','mOsm/kg',80,800),number('Sodium','mmol/L',50,220),number('Glucose','mg/dL',0,3000),number('BUN','mg/dL',0,600),number('Ethanol','mg/dL',0,1300)],
+example:[295,140,90,14,0],story:'Measured osmolality is 295 mOsm/kg. In this example no ethanol is present. Try adding 46 mg/dL of ethanol while holding other values constant.',
+calc([meas,na,gl,bun,etoh]){
+ const cal=2*na+gl/18+bun/2.8+etoh/4.6;
+ return [places(meas-cal,2),'mOsm/kg','Calculated ≈ '+places(cal,2)+' mOsm/kg\n2 × Na⁺ + glucose/18 + BUN/2.8 + ethanol/4.6\nGap = measured − calculated'];
+},
+question:'Why can the gap change even when measured osmolality stays the same?',
+answer:'Each solute included in the calculation raises the estimated value. Accounting for ethanol in this formula reduces the residual gap by its estimated contribution.',
+limit:'BUN means blood urea nitrogen. Laboratories use different equations. A normal gap does not exclude poisoning.',
+refs:[['UCSF Hospital Handbook · Formulas','https://hospitalhandbook.ucsf.edu/appendix-formulas/appendix-formulas'],['University of Iowa · Interpretation','https://www.healthcare.uiowa.edu/path_handbook/appendix/chem/osmo_gap.html']]
+}
+];
+let active, controls=[];
+function set(id,content){byId(id).textContent=content}
+function tag(t,text){const e=document.createElement(t);if(text!==undefined)e.textContent=text;return e}
+function update(){
+ const vals=[],errors=[];let missing=0;
+ controls.forEach((el,i)=>{
+  const f=active.fields[i],raw=el.value;
+  el.removeAttribute('aria-invalid');
+  if(el.validity.badInput){errors.push(f.label+' needs a number.');el.setAttribute('aria-invalid','true');return}
+  if(raw===''){missing++;return}
+  if(f.choices){vals.push(['NT','M','F','si','mg'].includes(raw)?raw:Number(raw));return}
+  const x=Number(raw);
+  if(!Number.isFinite(x)||x<f.min||x>f.max||(f.integer&&!Number.isInteger(x))){
+   errors.push(f.label+' must be '+(f.integer?'a whole number ':'')+'between '+f.min+' and '+f.max+(f.unit?' '+f.unit:'')+'.');
+   el.setAttribute('aria-invalid','true')
+  }
+  vals.push(x);
+ });
+ const value=errors.length||missing?null:active.calc(vals);
+ if(value?.error)errors.push(value.error);
+ set('tip',errors.join(' '));
+ set('number',errors.length||missing?'—':value[0]);
+ set('units',errors.length?'Check the highlighted values or units.':missing?(missing===1?'1 field remaining':missing+' fields remaining'):value[1]);
+ set('working',errors.length||missing?'':value[2]);
+}
+function draw(index){
+ active=defs[index];
+ byId('choose').value=String(index);
+ byId('menu').querySelectorAll('button').forEach((b,i)=>i===index?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ set('heading',active.title);set('area',active.name);set('about',active.about);set('metric',active.metric);
+ set('question',active.question);set('answer',active.answer);set('limit',active.limit);set('example',active.story);
+ byId('reveal').open=false;byId('example').hidden=true;
+ const block=byId('fields');block.replaceChildren();controls=[];
+ active.fields.forEach((f,i)=>{
+  const holder=tag('div'),lab=tag('label',f.label+' '),control=tag(f.choices?'select':'input');
+  if(['wells','gcs'].includes(active.id)||i===active.fields.length-1&&i%2===0)holder.className='full';
+  control.id='field-'+i;lab.htmlFor=control.id;
+  if(f.unit){const u=tag('span',f.unit);u.className='unit';lab.append(u)}
+  if(f.choices){
+   control.add(new Option('Choose…',''));
+   f.choices.forEach(([v,label])=>control.add(new Option(label,v)));
+  }else{
+   control.type='number';control.inputMode=f.integer?'numeric':'decimal';control.min=f.min;control.max=f.max;
+   control.step=f.integer?'1':'any';control.placeholder='Enter value';
+  }
+  control.autocomplete='off';control.required=true;control.addEventListener('input',()=>{byId('example').hidden=true;update()});
+  control.addEventListener('change',update);
+  holder.append(lab,control);
+  if(f.hint){const hint=tag('span',f.hint);hint.id='hint-'+i;hint.className='hint';holder.append(hint);control.setAttribute('aria-describedby',hint.id)}
+  controls.push(control);block.append(holder);
+ });
+ byId('refs').replaceChildren();
+ active.refs.forEach(([label,url])=>{
+  const a=tag('a',label);a.href=url;a.rel='noopener noreferrer';a.target='_blank';byId('refs').append(a);
+ });
+ update();
+}
+byId('sample').onclick=()=>{
+ controls.forEach((el,i)=>el.value=active.example[i]);byId('example').hidden=false;byId('reveal').open=false;update();
+};
+byId('reset').onclick=()=>{controls.forEach(e=>e.value='');byId('example').hidden=true;byId('reveal').open=false;update();controls[0].focus()};
+defs.forEach((d,i)=>{
+ if(i===0||defs[i-1].area!==d.area){const h=tag('p',d.area);h.className='eyebrow';byId('menu').append(h)}
+ const b=tag('button',d.name);b.type='button';b.onclick=()=>go(d.id);
+ byId('menu').append(b);byId('choose').add(new Option(d.name,i));
+});
+function go(id){if(location.hash==='#'+id)return;location.hash=id}
+function route(){draw(Math.max(0,defs.findIndex(d=>d.id===location.hash.slice(1))))}
+byId('choose').onchange=e=>go(defs[Number(e.target.value)].id);
+window.addEventListener('hashchange',route);
+route();
+</script>
+</body>
+</html>

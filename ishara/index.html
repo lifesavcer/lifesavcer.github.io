@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f8fc">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Ishara | A child observation journal for caregivers</title>
+  <link rel="icon" href="logo.svg">
+  <meta name="description" content="Ishara helps caregivers observe a child’s movements and sounds and keep a seven-day journal. Audio and video stay on your device.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tracking.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<header><nav class="wrap">
+  <div class="brand"><img src="logo.svg" width="48" height="48" alt=""><b>Ishara</b></div>
+  <div class="links">
+    <button data-track="history" class="journalTop"><i data-i="calendar-days"></i>Journal<span id="logCount" hidden></span></button>
+    <button data-dialog="science" class="scienceBtn" title="Research and limitations"><i data-i="book-open"></i>Research</button>
+    <button data-dialog="privacy" class="privacyTop" aria-label="Privacy"><i data-i="shield-check"></i><span>Privacy</span></button>
+    <button data-dialog="help" class="help" aria-label="How to use Ishara" title="How to use Ishara"><i data-i="help-circle"></i></button>
+  </div>
+</nav></header>
+<main class="wrap">
+  <section class="intro">
+    <div><h1>What did you notice?<svg class="rays" viewBox="0 0 38 38" aria-hidden="true"><path d="M32 13 29 3M21 19 9 10M17 29 4 28" stroke="currentColor" fill="none" stroke-width="4.3" stroke-linecap="round"/></svg></h1>
+    <p>Watch how your child moves and listen for sounds. Note what happens next.</p></div>
+    <div class="filters">
+      <label class="picker"><i data-i="baby"></i><select id="age" aria-label="Child’s age"><option value="">Child’s age</option><option value="baby">0–5 months</option><option value="infant">6–11 months</option><option value="toddler">12–23 months</option><option value="young">2–3 years</option><option value="older">4+ years</option></select><i data-i="chevron-down"></i></label>
+      <label class="picker"><i data-i="toy-brick"></i><select id="context" aria-label="What was happening?"><option value="">Activity</option><option value="play">Playtime</option><option value="feed">Mealtime</option><option value="bed">Bedtime</option><option value="away">Goodbyes</option><option value="stop">Activity ended</option><option value="talk">Talking</option></select><i data-i="chevron-down"></i></label>
+    </div>
+  </section>
+  <div id="notice" role="status" hidden></div>
+  <div class="grid">
+    <section class="media" aria-label="Camera and file controls">
+      <div class="stage" id="stage">
+        <img src="sample.png" alt="AI-generated example of a child reaching during play" id="hero" fetchpriority="high">
+        <video playsinline id="video" aria-label="Session preview" preload="auto" hidden></video>
+        <div id="audioposter" hidden><i data-i="audio-waveform"></i><div id="waveBig"></div><span>Audio only</span></div>
+        <canvas id="layer" aria-hidden="true"></canvas>
+        <div class="topline">
+          <span class="badge" id="badge"><span class="dot"></span><span id="state">Sample image</span></span>
+          <div class="overlayactions"><button id="flip" class="glass" hidden aria-label="Switch camera" title="Switch camera"><i data-i="switch-camera"></i></button>
+          <button id="expand" class="glass" aria-label="Expand preview" title="Expand preview"><i data-i="maximize-2"></i></button></div>
+        </div>
+        <div class="previewMark" id="markers" aria-hidden="true"><b style="left:33.5%;top:29.3%"></b><b style="left:75.1%;top:76.7%"></b><b style="left:38%;top:83.8%"></b></div>
+        <div class="loading" id="loading" hidden><i data-i="loader-circle"></i><span id="loadText">Getting ready…</span></div>
+        <div class="bottomline" id="demoBar"><button id="demo"><i data-i="play"></i>Try the example</button><span class="samplehint" id="demoHint"></span></div>
+        <div class="bottomline" id="controls" hidden>
+          <div class="controlrow"><button id="toggle" class="glass" aria-label="Pause" title="Pause"><i data-i="pause"></i></button>
+          <bdi id="time">00:00</bdi><input dir="ltr" type="range" min="0" max="1" value="0" step=".1" id="seek" aria-label="Playback position" hidden>
+          <span id="camhint" hidden></span><button id="mute" class="glass" hidden aria-label="Mute playback"><i data-i="volume-2"></i></button></div>
+        </div>
+      </div>
+      <div class="actions" id="startActions">
+        <button id="live" class="primary"><i data-i="video"></i>Start camera</button>
+        <button id="fileBtn" class="secondary"><i data-i="file-up"></i>Open video or audio</button>
+      </div>
+      <input type="file" id="file" accept="video/*,audio/*,.mov,.mp4,.webm,.m4a,.mp3,.wav" hidden>
+      <div class="actions" id="runActions" hidden>
+        <button id="words" class="primary"><i data-i="messages-square"></i>Review speech</button>
+        <button id="end" class="secondary"><i data-i="square"></i>End &amp; clear</button>
+      </div>
+      <div class="privacyLine" id="privacyLine"><i data-i="lock-keyhole"></i>Audio and video stay on your device.</div>
+      <div id="followActions">
+        <button data-track="check"><i data-i="audio-waveform"></i>Review cues</button>
+        <button data-track="new"><i data-i="notebook-pen"></i>Add a note</button>
+      </div>
+      <div class="mediaNotes" id="mediaNotes" hidden></div>
+    </section>
+    <aside class="signals" aria-label="Movements and sounds">
+      <div class="signalsTitle"><h2><i data-i="activity"></i>Cues to watch</h2><span id="status" role="status">Ready to start</span></div>
+      <div class="signal" id="handRow"><div class="bubble"><i data-i="hand"></i></div><div class="desc"><h3>Hands</h3><div id="handLabel">Reaching and lifting</div></div><div class="bars" id="handBars" aria-hidden="true"></div></div>
+      <div class="signal" id="feetRow"><div class="bubble"><i data-i="footprints"></i></div><div class="desc"><h3>Feet</h3><div id="feetLabel">Kicking and repeated motion</div></div><div class="bars" id="feetBars" aria-hidden="true"></div></div>
+      <div class="signal" id="faceRow"><div class="bubble"><i data-i="scan-face"></i></div><div class="desc"><h3>Head and face</h3><div id="faceLabel">Head direction and mouth movement</div><small id="faceStats"></small></div><div class="faceDial" id="faceDial" aria-hidden="true"><span></span><span></span><span></span></div></div>
+      <div class="signal" id="soundRow"><div class="bubble"><i data-i="audio-waveform"></i></div><div class="desc"><h3>Sounds</h3><div id="soundLabel">Crying, whimpering and speech</div><small id="soundInfo"></small><small dir="ltr" id="tone"></small></div><div class="bars" id="soundBars" aria-hidden="true"></div></div>
+      <article id="interpret">
+        <h3><i data-i="sparkles"></i><span id="ideaTitle">What happened just before?</span></h3>
+        <p id="idea">Compare the prompts with what you saw and heard. Ishara can’t tell why a child is crying.</p>
+        <p id="try" hidden></p>
+        <button id="clearWords" hidden>Clear confirmed words</button>
+        <button data-track="check" id="reviewCry" hidden>Review the cues you noticed</button>
+      </article>
+    </aside>
+  </div>
+  <section id="timeline" hidden>
+    <div class="signalsTitle"><h2><i data-i="history"></i>Session timeline</h2><button id="resetLog"><i data-i="trash-2"></i>Clear timeline</button></div>
+    <p id="timelineHelp"></p><ol id="events"></ol>
+  </section>
+  <footer>
+    <p><i data-i="info"></i>Ishara is an educational tool for caregivers. It cannot diagnose illness or monitor a child’s safety.</p>
+    <button data-dialog="safety">When to get urgent help</button>
+    <div class="credits">
+      <a href="https://github.com/lifesavcer" target="_blank" rel="noopener noreferrer">Developed by Dr. Msallam Alhamada</a>
+      <a href="https://lifesavcer.github.io/" target="_blank" rel="noopener noreferrer">More free tools <span aria-hidden="true">↗</span></a>
+    </div>
+  </footer>
+</main>
+<dialog id="science" lang="en" dir="ltr" aria-labelledby="scienceTitle">
+  <div class="dialogHead"><h2 id="scienceTitle"><i data-i="book-open"></i>Research and limitations</h2><button class="close" aria-label="Close"><i data-i="x"></i></button></div>
+  <div id="scienceArea"></div>
+</dialog>
+<dialog id="track" aria-labelledby="trackTitle">
+  <div class="dialogHead"><h2 id="trackTitle"><i data-i="book-heart"></i>Observation journal</h2><button class="close" aria-label="Close"><i data-i="x"></i></button></div>
+  <div class="navPills" role="group" aria-label="Journal sections">
+    <button data-page="check">Review cues</button><button data-page="new">Add a note</button><button data-page="history">Last 7 days</button>
+  </div>
+  <div id="trackNotice" role="status" hidden></div>
+  <section id="checkPage">
+    <div id="instant" hidden></div>
+    <label class="agecheck">Child’s age<span class="picker"><select id="checkAge" aria-label="Select the child’s age"></select><i data-i="chevron-down"></i></span></label>
+    <h3>What did you notice?</h3>
+    <p class="dim" id="checkSub">Select any cues you saw before or during crying. Only include what you observed yourself.</p>
+    <div id="cueOptions" class="chips"></div>
+    <div id="reviewResult" class="suggestion" role="status"></div>
+    <button data-page="new" class="primary"><i data-i="notebook-pen"></i>Note what happened next</button>
+    <div class="smallLinks"><button data-dialog="science">Research and sources</button><button data-dialog="safety">When to get urgent help</button></div>
+  </section>
+  <section id="newPage" hidden>
+    <h3>What was your child doing?</h3>
+    <div class="chips" id="stateChoices"></div>
+    <div class="entryGrid">
+      <label>Activity<span class="picker"><select id="entryContext"></select><i data-i="chevron-down"></i></span></label>
+      <label>Duration <small>minutes, optional</small><input type="text" inputmode="decimal" id="duration" maxlength="6" placeholder="e.g. 3 or 0.5"></label>
+    </div>
+    <div class="entryGrid">
+      <label>When did it happen?<input id="entryTime" type="datetime-local"></label>
+      <label>What did you try?<span class="picker"><select id="actionChoice"></select><i data-i="chevron-down"></i></span></label>
+    </div>
+    <h3>How did your child respond?</h3><div class="chips" id="responseChoices"></div>
+    <div id="addedCues" class="summaryNote" hidden></div>
+    <p class="dim">Use this journal for one child. Log each event once, including moments of quiet play. Entries contain no names, images, sound or transcripts.</p>
+    <button class="primary" id="saveEntry"><i data-i="check"></i>Save entry on this device</button>
+    <p class="micro">Notes stay in this browser after the session ends. Anyone using this browser profile can read them. When you open Ishara or the journal, it removes entries outside the last seven calendar days.</p>
+  </section>
+  <section id="historyPage" hidden>
+    <div class="journalHeading"><h3>The last seven days</h3><button data-page="new"><i data-i="plus"></i>Add a note</button></div>
+    <div id="historyBody"></div>
+    <div id="eraseWrap" hidden><button id="requestErase"><i data-i="trash-2"></i>Clear journal</button><div id="eraseConfirm" hidden><p>Delete all journal entries from this browser? This cannot be undone.</p><button id="eraseAll">Delete all entries</button><button id="keepAll">Cancel</button></div></div>
+  </section>
+</dialog>
+<dialog id="privacy" aria-label="Your child’s privacy">
+  <div class="dialogHead"><h2>Your child’s privacy</h2><button class="close" aria-label="Close"><i data-i="x"></i></button></div>
+  <p>Ishara downloads the tools it needs and runs them in this browser. Your audio, video and words stay on this device. You can use Ishara without entering your child’s name.</p>
+  <p><strong>During a session</strong>, Ishara keeps up to eight seconds of recent audio in memory for optional transcription. It does not record video. Choose <strong>End &amp; clear</strong> to stop the camera and microphone and clear the session timeline, temporary audio and text. Your original files stay untouched.</p>
+  <p><strong>Journal entries</strong> are separate. Saving a note stores the time and your selections in this browser. Others using the same browser profile can read them. Open <strong>Journal</strong> to delete notes at any time. Ishara removes entries outside the last seven calendar days when you open the site or the journal.</p>
+  <p>Only use recordings with a parent or guardian’s permission. Respect the child’s wishes and stop if they seem uncomfortable. Keep bystanders out of view and avoid private moments.</p>
+</dialog>
+<dialog id="help" aria-label="How to use Ishara">
+  <div class="dialogHead"><h2>How to use Ishara</h2><button class="close" aria-label="Close"><i data-i="x"></i></button></div>
+  <p>Select your child’s age and activity if you know them. Steady the camera so one child is visible from head to toe. Reduce background noise.</p>
+  <p>Choose <strong>Start camera</strong> and allow camera and microphone access, or open a video or audio file. When reviewing a file, choose a time on the session timeline to replay that moment.</p>
+  <p><strong>Follow the markers.</strong> The circles show approximate hand and foot positions. Left and right refer to the screen. Check for yourself what the child is reaching for or touching.</p>
+  <p><strong>Review cues</strong> opens a checklist. Choose only what you noticed yourself. The session pauses while the journal is open. Close it and use the play button to continue.</p>
+  <p><strong>Head turns</strong> and returns to center are counted during continuous tracking. Coverage is the share of frames where Ishara could estimate head direction. It cannot track gaze or measure attention.</p>
+  <p>Choose <strong>Review speech</strong> just after someone speaks. Type what you heard or transcribe up to eight seconds of recent audio. Correct any errors before confirming.</p>
+  <p>If the camera won’t open inside another app, try Safari or Chrome. The first session may take longer while the browser downloads the models.</p>
+  <button class="secondary" id="onlyAudio"><i data-i="mic"></i>Use microphone only</button>
+</dialog>
+<dialog id="safety" aria-label="When to get urgent help">
+  <div class="dialogHead"><h2>When to get urgent help</h2><button class="close" aria-label="Close"><i data-i="x"></i></button></div>
+  <p><strong>Call local emergency services now</strong> if your child is struggling to breathe, has blue or gray lips, is hard to wake, is unresponsive or is having a seizure. Get emergency medical help for a baby or child under five with a weak, high-pitched or continuous cry.</p>
+  <p>If your child suddenly pauses during an activity and seems unaware of their surroundings, seek an urgent pediatric assessment even if they return to normal. Turning the head alone does not establish a loss of awareness.</p>
+  <p><strong>Do not wait for Ishara.</strong> It cannot detect or rule out danger. If you think something is seriously wrong, seek immediate medical help.</p>
+  <a href="https://www.nhs.uk/baby/health/when-to-get-urgent-medical-help-for-babies-and-children-under-5/" target="_blank" rel="noopener noreferrer">NHS guidance for children under five</a> · <a href="https://www.nice.org.uk/guidance/ng127/chapter/Recommendations-for-children-aged-under-16" target="_blank" rel="noopener noreferrer">NICE guidance on brief lapses in awareness</a>
+</dialog>
+<dialog id="speechDialog" aria-label="Review speech">
+  <div class="dialogHead"><h2>What did you hear?</h2><button class="close" aria-label="Close"><i data-i="x"></i></button></div>
+  <p id="speechHint">Type what you heard or transcribe up to eight seconds of recent English speech on this device.</p>
+  <button id="convert" class="secondary"><i data-i="mic"></i>Transcribe audio</button>
+  <p id="convertStatus" role="status"></p>
+  <label for="phrase">Words you heard</label>
+  <textarea id="phrase" rows="2" dir="ltr" spellcheck="false" autocomplete="off" maxlength="160" placeholder="e.g. I want that one"></textarea>
+  <p>The microphone may pick up other voices, and the transcript may contain errors. Only confirm words you heard yourself.</p>
+  <button id="confirmWords" class="primary"><i data-i="check"></i>Confirm words</button>
+</dialog>
+</body></html>

@@ -1,0 +1,127 @@
+#logCount{font:650 .7rem/1.6 system-ui,sans-serif;background:#edf1ff;color:#3c57c4;padding:1px 5px;border-radius:6px}
+#logCount{min-width:21px;border-radius:12px}
+#followActions{display:flex;align-items:center;justify-content:center;gap:0;margin-top:12px}
+#followActions button{font-size:.92rem;font-weight:550;min-height:43px;gap:9px;padding:0 24px;color:#3c55c1;position:relative}
+#followActions button:hover{background:#e8edff;border-radius:12px}
+#followActions button+button:before{content:'';position:absolute;inset-inline-start:0;width:1px;height:20px;background:#d9dfed}
+.signal{min-height:76px;padding:11px 0}
+#faceRow{--tint:#dff7f1;--color:#198772}
+.faceDial{width:62px;display:flex;justify-content:space-evenly;align-items:center;direction:ltr;gap:4px;padding:8px 5px}
+.faceDial span{width:7px;height:7px;border-radius:50%;background:#a0ddd0}
+.faceDial:before,.faceDial:after{content:'';height:7px;width:7px;border:solid #90cdbf;border-width:2px 2px 0 0;transform:rotate(-135deg)}
+.faceDial:after{transform:rotate(45deg)}
+.faceDial[data-dir=left] span:first-child,.faceDial[data-dir=right] span:last-child,.faceDial[data-dir=center] span:nth-child(2){background:#108976;box-shadow:0 0 0 4px #d6f4ea}
+.desc small:not(:empty){display:block;font-size:.78rem;color:#596c84;margin-top:3px;line-height:1.75}
+#reviewCry{color:#334fb8;padding:8px 0 0;text-decoration:underline;text-underline-offset:4px;font-size:.86rem}
+#science{font-family:system-ui,-apple-system,Arial,sans-serif;width:min(716px,95vw);max-width:95vw;line-height:1.5}
+#science .dialogHead h2{font-size:1.35rem}
+.sciNav,.navPills,.chips,.smallLinks,.journalHeading,.legend,.logRow{display:flex;gap:8px;align-items:center}
+.sciNav,.chips{flex-wrap:wrap}
+.sciNav{margin:4px 0 22px}
+.sciNav button,.chips button{font-size:.9rem;border-radius:20px;line-height:1.5;padding:8px 14px;border:1px solid #dfe5f1;color:#405372;background:white}
+.sciNav button{font-weight:550}
+.sciNav button:hover,.chips button:hover{border-color:#869ce0}
+.sciNav [aria-pressed=true],.chips [aria-pressed=true]{color:white;background:#405de1;border-color:#405de1}
+#science h3{display:block;color:#18284b;font-weight:700;font-size:1.58rem;line-height:1.26;letter-spacing:-.03em}
+#science article>p{font-size:1.06rem;margin:10px 0 20px;line-height:1.6}
+#science section{border-top:1px solid var(--line);padding:16px 0 18px}
+#science h4{margin:0;font-size:1.08rem;line-height:1.5;letter-spacing:-.015em}
+#science section p{margin:6px 0 9px;font-size:1rem;line-height:1.6;color:#384c6b}
+#science a{display:block;width:fit-content;margin:6px 0 0;font-size:.91rem;line-height:1.5;color:#3657ba;text-decoration-color:#a6b8eb}
+#science .sourceNote{font-size:.87rem;line-height:1.6;color:#596c86;padding:14px 16px;background:#f1f5fa;border-radius:14px;margin:2px 0}
+#track{max-width:min(590px,94vw);max-height:91dvh}
+#track .dialogHead{border:0;margin:0;padding:16px 0 14px}
+.navPills{background:#f0f3fa;padding:5px;border-radius:14px;gap:4px;margin-bottom:16px}
+.navPills button{border-radius:11px;flex:1;min-height:41px;font-size:.91rem;font-weight:540;color:#53617c}
+.navPills [aria-pressed=true]{background:white;color:#3053d3;box-shadow:0 1px 5px #1e285a1c}
+#track h3{font-size:1rem;margin:15px 0 7px}
+#track .dim,#track .micro{font-size:.855rem;line-height:1.8;color:#606e89;margin:9px 0}
+#track .micro{font-size:.79rem;line-height:1.8;text-align:center;margin:10px 0 0}
+#track .chips button{padding:9px 13px;font-size:.85rem}
+#track .chips{margin:4px 0 16px}
+#track .chips [aria-pressed=true]:before{content:'✓';font-family:Arial,sans-serif}
+#trackNotice,#instant,.summaryNote{border-radius:14px;padding:11px 14px;color:#185f5e;background:#e6f8f2;font-size:.89rem;margin:10px 0;line-height:1.8}
+#trackNotice{background:#edf1ff;color:#2d498f}
+#track .agecheck{display:flex;align-items:center;gap:15px;justify-content:space-between;font-size:.92rem}
+#track .agecheck .picker{min-width:54%}
+#track select,#track input{width:100%;min-width:0;max-width:100%;padding:5px 34px 5px 12px;border-radius:11px;line-height:1.4;font-size:.89rem;height:46px;color:#253a5b}
+#track input{display:block;background:white;padding:6px 10px;border:1px solid #dce3f0}
+#track .picker{display:block;margin:4px 0;position:relative;min-width:0;border-radius:11px}
+#track .picker .ic:last-child,#track .picker span{position:absolute;inset-inline-end:11px;transform:translateY(-50%);top:50%;pointer-events:none}
+#track .entryGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end;margin:9px 0}
+#track .entryGrid label{font-size:.9rem;min-width:0}
+#track input{margin:4px 0}
+#track input[type=datetime-local]{direction:ltr;font-family:system-ui,sans-serif;font-size:.88rem}
+#track small{font-size:.72rem;color:var(--muted)}
+#track .suggestion{background:#eff3ff;border-radius:15px;padding:14px 17px;margin:12px 0}
+#track .suggestion h3{margin:0;color:#324fae}
+#track .suggestion p{line-height:1.85;font-size:.89rem;margin:5px 0 0;color:#344b6a}
+#track .suggestion .subreason{font-size:.84rem;color:#4f6284}
+.smallLinks,.journalHeading{flex-wrap:wrap;justify-content:space-between;gap:6px}
+.smallLinks button,.journalHeading button,.logRow button,#eraseWrap button{color:#3552bd;font-size:.84rem;min-height:42px}
+.smallLinks{margin:12px 0 -12px}
+#track .journalHeading h3{margin:0}
+#track .journalFilter{margin-top:7px}
+.counts,.weekChart{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin-top:14px}
+.counts div{border-radius:13px;padding:8px 0;background:#f3f6fb;display:flex;flex-direction:column;font-size:.86rem;color:#586886}
+.counts strong{font-weight:660;font-size:1.36rem;line-height:1.4;color:#1c3058}
+.weekChart{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dayCol{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.75rem;color:#556887}
+.weekBar{height:74px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;border-radius:6px;width:21px;background:#f2f5fc}
+.weekBar .fuss,.legend .fuss:before{background:#e99642}
+.weekBar .cry,.legend .cry:before{background:#825ed5}
+.weekBar .other,.legend .other:before{background:#259880}
+.legend{flex-wrap:wrap;justify-content:center;margin:8px 0 18px;gap:21px}
+.legend span{font-size:.79rem;color:#475978}
+.legend span:before{content:'';display:inline-block;width:10px;height:10px;margin-inline-end:6px;border-radius:3px}
+#track .logRow h3{margin:0;font-size:.89rem}
+.logRow{padding:12px 0;border-top:1px solid var(--line);gap:12px}
+.logRow>div{flex:1;min-width:0}.logRow p{margin:3px 0;font-size:.81rem;line-height:1.65}
+#eraseWrap{margin:12px 0 0;text-align:center}
+#eraseWrap button{margin:0 12px}
+#eraseWrap button:not(#keepAll),.logRow .danger{color:#ab4040}
+#track p.empty{background:#f5f8fc;padding:18px;border-radius:12px}
+@media(max-width:1110px){
+  .signal{min-height:68px;padding:9px 0}.faceDial{width:51px;gap:3px;padding-inline:0}
+  #followActions button{font-size:.87rem;padding:0 16px}
+}
+@media(max-width:790px){.links{gap:14px}.links .help{padding-inline-start:6px}.links .help:before{display:none}.links .privacyTop span{display:none}.links .privacyTop .ic{display:block!important}}
+@media(max-width:560px){
+  .links{gap:12px}.links button:not(.privacyTop):not(.help) .ic{display:none}.links .help{padding:0}
+  .links .journalTop,.links .scienceBtn{gap:4px;font-size:.765rem}
+  .links .privacyTop .ic{width:19px;height:19px}
+  .signals .signal{min-height:62px;padding:8px 0}.faceDial{width:50px}
+  #followActions{margin:6px 0 -2px}#followActions button{padding-inline:13px;font-size:.8rem;gap:7px}
+  #track{padding:0 15px 19px}#track .dialogHead{padding:13px 0 9px}
+  #track .navPills button{font-size:.81rem;line-height:1.3;min-width:0;padding:4px}#track .chips{gap:7px}
+  #track .chips button{font-size:.81rem;padding:8px 11px}#track .entryGrid{gap:8px}
+  #track select{font-size:.82rem;padding-inline:8px 28px}#track .entryGrid label{font-size:.83rem}#track input[type=datetime-local]{font-size:.85rem;padding:4px}
+  .smallLinks button,.logRow button{font-size:.75rem}#track .entryGrid small{display:block}
+  #science h3{font-size:1.36rem}#science .sciNav{gap:6px}.sciNav button{font-size:.83rem;padding:7px 10px}
+  .dayCol{font-size:.66rem}.weekBar{height:60px}
+}
+@media(max-width:385px){.links{gap:9px}#logCount{display:none}.links .scienceBtn,.links .journalTop{font-size:.71rem}.links .help .ic,.links .privacyTop .ic{width:17px;height:17px}#followActions button{padding-inline:9px;font-size:.775rem}#track .entryGrid{grid-template-columns:1fr}#track .entryGrid small{display:inline}#track input[type=datetime-local]{font-size:.92rem}}
+/* On a short stage, keep the trace clear of transport controls. */
+@media(max-width:600px){
+  .stage:not(.big) #audioposter{gap:4px;padding-block:42px 49px}
+  .stage:not(.big) #audioposter>.ic{display:none}
+  .stage:not(.big) #audioposter span{font-size:.77rem;line-height:1.45}
+  .stage:not(.big) #waveBig{height:clamp(35px,12vw,65px)}
+  .stage:not(.big) #waveBig b{max-height:100%}
+}
+
+@media(max-width:520px){
+  #track .entryGrid{grid-template-columns:minmax(0,1fr)}
+  #track .entryGrid small{display:inline}
+  #track select,#track input,#track input[type=datetime-local],#speechDialog textarea{font-size:1rem}
+  #track .agecheck{gap:8px;flex-wrap:wrap}
+  #track .agecheck .picker{flex:1 1 56%;min-width:min(165px,100%)}
+  .legend{gap:6px 12px}
+  .counts div{line-height:1.45;padding:8px 4px;font-size:.8rem}
+}
+@media(max-width:350px){
+  nav .links{gap:7px}
+  #followActions button{gap:4px;padding-inline:6px}
+  .logRow{flex-wrap:wrap;gap:5px}
+  .logRow>div{flex-basis:100%}
+}
