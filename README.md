@@ -18,6 +18,7 @@ I'm Dr. Msallam Alhamada, a physician from Syria. I built these tools to study m
 | [Anki Gesture Control](https://lifesavcer.github.io/anki-gesture/) | Review flashcards with gestures. Download the Anki add-on and follow the setup guide. | [Source](anki-gesture/) |
 | [Grant Hours Allocator](https://lifesavcer.github.io/grant-hours/) | Split working hours across grants and check the totals before preparing a timesheet. | [Source](grant-hours/) |
 | [Take-home Pay](https://lifesavcer.github.io/salary/) | Adjust tax brackets and deductions to see how much of your monthly pay you keep. | [Source](salary/) |
+| [Faraid · Islamic Inheritance](https://lifesavcer.github.io/inheritance/) | Explore five examples, compare family counts and see the reason for each share in English or Arabic. | [Source and scope](inheritance/) |
 | [Car Cost Calculator](https://lifesavcer.github.io/car-cost/) | Estimate the cost of driving and see how fuel and ownership expenses add up. | [Source](car-cost/) |
 | [Download Time](https://lifesavcer.github.io/download-time/) | Enter a file size and connection speed to estimate the transfer time and local finish time. | [Source](download-time/) |
 | [LegionLights](https://github.com/lifesavcer/LegionLights) | Sync four-zone RGB lighting with music, voice or typing on compatible Lenovo Legion keyboards. | [Separate repository](https://github.com/lifesavcer/LegionLights) |
@@ -34,6 +35,7 @@ I'm Dr. Msallam Alhamada, a physician from Syria. I built these tools to study m
 - Ishara runs its models locally. Its example image is AI-generated. The speech and vision models download on demand and can take time over a slow connection. Journal entries you save use browser storage. Clear the journal on shared devices. Only use media you have permission to process.
 - CardioScope uses synthesized audio. Clinical Decision Tools is a study edition with fictional examples. Ishara helps caregivers record observations and cannot infer intent, diagnose illness or rule out an emergency. Keep identifying information and patient data out of these tools.
 - Calculator results are estimates. Check your actual tax rules, employment agreements and grant terms before relying on them.
+- Faraid illustrates selected Sunni inheritance rules for a limited set of relatives. Consult a qualified local authority before distributing property. See its [assumptions and exclusions](inheritance/README.md).
 - The Anki add-on and LegionLights run on the desktop. Read their installation notes and compatibility requirements before use.
 
 ## Run locally
@@ -47,6 +49,7 @@ From the repository root, use a current Node.js LTS release and Python 3.12 or n
 ```sh
 npm --prefix tests install --ignore-scripts
 npm --prefix tests test
+node tests/inheritance.mjs
 python -B tests/test_controller.py
 ```
 
